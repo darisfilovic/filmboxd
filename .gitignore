@@ -1,0 +1,5 @@
+backend/vendor/
+backend/config/config.php
+backend/logs/*.log
+.env
+.DS_Store
