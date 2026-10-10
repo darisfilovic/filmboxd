@@ -8,7 +8,7 @@ CREATE TABLE users (
   role ENUM('admin', 'member') DEFAULT 'member',
   status ENUM('active', 'deleted') DEFAULT 'active'
 );
--- movies: tmdb_id is the id of the film on TMDB, this is used to avoid adding the same movie twice. it is nullable because and admin cal also add a movie manually.
+-- movies: tmdb_id is the id of the film on TMDB, this is used to avoid adding the same movie twice. it is nullable because and admin can also add a movie manually.
 CREATE TABLE movies (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(256) NOT NULL,
@@ -18,13 +18,14 @@ CREATE TABLE movies (
     status ENUM('active', 'deleted') DEFAULT 'active',
     tmdb_id INT UNSIGNED UNIQUE
 );
--- genres: list of genres (Drama, Comedy etc), names are unique
+-- genres: list of genres (Drama, Comedy etc), names are unique.
 CREATE TABLE genres (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(128) NOT NULL UNIQUE
+    name VARCHAR(128) NOT NULL UNIQUE,
+    status ENUM('active', 'deleted') DEFAULT 'active'
 );
 
--- movie_genres: junction table for the many-to-many relation between movies and genres. prevents assigning the same genre to a movie twice.
+-- movie_genres: junction table for the many-to-many relation between movies and genres. prevents assigning the same genre to a movie twice. does not use soft delete.
 CREATE TABLE movie_genres (
     movie_id INT UNSIGNED NOT NULL,
     genre_id INT UNSIGNED NOT NULL,
@@ -40,6 +41,7 @@ CREATE TABLE reviews (
     rating TINYINT,
     comment TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('active', 'deleted') DEFAULT 'active',
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (movie_id) REFERENCES movies(id),
     CHECK (rating BETWEEN 1 AND 5),
@@ -53,14 +55,16 @@ CREATE TABLE lists (
     description VARCHAR(256),
     is_public BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('active', 'deleted') DEFAULT 'active',
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
--- list_items: the movies inside the list. the pair (list_id, movie_id) is unique because tje same movie cannot be added to the same list twice.
+-- list_items: the movies inside the list. the pair (list_id, movie_id) is unique because the same movie cannot be added to the same list twice.
 CREATE TABLE list_items(
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     list_id INT UNSIGNED NOT NULL,
     movie_id INT UNSIGNED NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('active', 'deleted') DEFAULT 'active',
     FOREIGN KEY (list_id) REFERENCES lists(id),
     FOREIGN KEY (movie_id) REFERENCES movies(id),
     UNIQUE (list_id, movie_id)
