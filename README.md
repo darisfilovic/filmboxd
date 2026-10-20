@@ -24,10 +24,11 @@ Full schema: [`database/schema.sql`](database/schema.sql)
 | reviews | a user's rating and comment for one movie |
 | lists | movie lists created by users |
 | list_items | the movies inside a list |
+| favourites | up to 4 favourite movies shown on a user's profile (limit enforced in the service layer) |
 
-All entity tables use soft delete through a `status` column, so removing a record
-keeps the related data intact.
+Soft delete (a `status` column with `active` / `deleted`) is used on `users`, `movies`, `genres`, `reviews`, `lists` and `list_items`, so removing a record keeps the related data intact. The link tables `movie_genres` and `favourites` are deleted permanently.
 
+A user can review a movie only once (rating 1–5) and can add a movie to favourites or to a list only once.
 ## Roles
 - **admin**: manages the movie catalog and users
 - **member**: rates and reviews movies, creates personal lists

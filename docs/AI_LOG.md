@@ -18,8 +18,8 @@
   Avoid decorative effects; the result should look like a clean student project."
   Before writing code, the chat asked me design questions (colors, navigation,
   movie page layout, lists, admin panel) and I chose the options.
-  I reviewed the result and changed it: split home and films into two pages,
-  added a hero image and chose the final hero fade myself.
+  I reviewed the result and changed it: split pages,
+  added a hero image and chose the final hero img fade myself.
 ### Where the AI was wrong
 1. **Docker entrypoint failed on the first build.** The entrypoint script it gave me
    runs `composer install` and has `set -e`, so when `backend/composer.json` did not
@@ -31,5 +31,5 @@
 2. **Hero image had a visible rectangle.** The first version faded the hero image
    with `box-shadow: inset`, which only drew a shadow over the image while its
    hard edges were still visible. I noticed the box around the image in the
-   browser. It was replaced with `mask-image`, which fades the image pixels
+   browser. After searching StackOverflow it was replaced with `mask-image`, which fades the image pixels
    themselves; I tried two mask variants and kept the oval one.
