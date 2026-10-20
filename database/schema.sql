@@ -8,7 +8,7 @@ CREATE TABLE users (
   role ENUM('admin', 'member') DEFAULT 'member',
   status ENUM('active', 'deleted') DEFAULT 'active'
 );
--- movies: tmdb_id is the id of the film on TMDB, this is used to avoid adding the same movie twice. it is nullable because and admin can also add a movie manually.
+-- movies: tmdb_id is the id of the film on TMDB, this is used to avoid adding the same movie twice. it is nullable because an admin can also add a movie manually.
 CREATE TABLE movies (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(256) NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE reviews (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
     movie_id INT UNSIGNED NOT NULL,
-    rating TINYINT,
+    rating TINYINT NOT NULL,
     comment TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status ENUM('active', 'deleted') DEFAULT 'active',
@@ -79,6 +79,6 @@ CREATE TABLE favourites(
     movie_id INT UNSIGNED NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (movie_id) REFERENCES movies(id)
+    FOREIGN KEY (movie_id) REFERENCES movies(id),
     UNIQUE(user_id, movie_id)
 );
