@@ -14,6 +14,9 @@ CREATE TABLE movies (
     title VARCHAR(256) NOT NULL,
     release_year YEAR,
     poster_url TEXT,
+    backdrop_url TEXT,
+    tagline VARCHAR(255),
+    director VARCHAR(255),
     description TEXT,
     status ENUM('active', 'deleted') DEFAULT 'active',
     tmdb_id INT UNSIGNED UNIQUE
@@ -68,4 +71,14 @@ CREATE TABLE list_items(
     FOREIGN KEY (list_id) REFERENCES lists(id),
     FOREIGN KEY (movie_id) REFERENCES movies(id),
     UNIQUE (list_id, movie_id)
+);
+-- favourites: top 4 movies on a user profile (i am going to check limit on service layer). no soft delete
+CREATE TABLE favourites(
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    movie_id INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (movie_id) REFERENCES movies(id)
+    UNIQUE(user_id, movie_id)
 );
