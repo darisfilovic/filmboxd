@@ -68,7 +68,6 @@ main {
 /* ========== Sections (views) ========== */
 main > section {
   padding: 2.5rem 0;
-  border-bottom: 1px solid var(--fb-border); /* remove when spapp shows one view at a time */
 }
 
 /* Small uppercase heading with a line under it, used above every block */
