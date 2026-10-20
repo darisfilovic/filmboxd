@@ -4,7 +4,7 @@
 Filmboxd: a single-page web application for tracking, rating and reviewing movies,
 where each user can also create their own movie lists.
 Roles: admin (manages the movie catalog and users), member (rates, reviews, creates lists).
-Entities: users, movies, genres, movie_genres, reviews, lists, list_items.
+Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favourites.
 
 ## Technology stack
 - Frontend: HTML, CSS, JavaScript, jQuery, Bootstrap 5, single-page application (SPA) - https://github.com/amiletti/spapp
