@@ -1,0 +1,307 @@
+/* ========== Colors in one place ========== */
+:root {
+  --fb-bg: #14181c;
+  --fb-surface: #1c2228;
+  --fb-border: #2c3440;
+  --fb-text: #d8e0e8;
+  --fb-muted: #8899aa;
+  --fb-green: #00c030;
+  --fb-green-hover: #00a828;
+}
+
+/* Bootstrap dark mode, but with our colors */
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--fb-bg);
+  --bs-body-color: var(--fb-text);
+  --bs-border-color: var(--fb-border);
+  --bs-secondary-color: var(--fb-muted);
+  --bs-link-color-rgb: 0, 192, 48;
+  --bs-link-hover-color-rgb: 0, 168, 40;
+}
+
+/* Footer stays at the bottom even on short pages */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* ========== Navbar ========== */
+.fb-navbar {
+  background: var(--fb-bg);
+  border-bottom: 1px solid var(--fb-border);
+}
+
+.fb-brand {
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #fff;
+}
+
+.fb-brand span {
+  color: var(--fb-green);
+}
+
+.fb-navbar .nav-link {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fb-text);
+}
+
+.fb-navbar .nav-link:hover {
+  color: #fff;
+}
+
+.fb-search {
+  background: var(--fb-surface);
+  border-color: var(--fb-border);
+  border-radius: 999px;
+  width: 180px;
+}
+
+/* ========== Sections (views) ========== */
+main > section {
+  padding: 2.5rem 0;
+}
+
+/* Small uppercase heading with a line under it, used above every block */
+.fb-section-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fb-text);
+  border-bottom: 1px solid var(--fb-border);
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+/* Small "See all" link on the right side of a section title */
+.fb-section-link {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--fb-muted);
+}
+
+.fb-section-link:hover {
+  color: #fff;
+}
+
+/* ========== Posters ========== */
+.fb-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--fb-border);
+}
+
+a:hover > .fb-poster {
+  border-color: var(--fb-green);
+}
+
+.fb-thumb {
+  width: 40px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+/* ========== Movie page ========== */
+.fb-backdrop {
+  height: 360px;
+  background-size: cover;
+  background-position: center;
+  /* fades the image into the page background at the bottom */
+  mask-image: linear-gradient(to bottom, #000 50%, transparent);
+}
+
+.fb-movie-body {
+  margin-top: -120px;
+  position: relative;
+}
+
+.fb-tagline {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.85rem;
+}
+
+.fb-synopsis {
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  color: #def;
+}
+
+/* ========== Small pieces ========== */
+.fb-stars {
+  color: var(--fb-green);
+  letter-spacing: 1px;
+}
+
+.fb-badge {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  color: var(--fb-text);
+  font-weight: 400;
+}
+
+.btn-fb {
+  background: var(--fb-green);
+  border-color: var(--fb-green);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-fb:hover {
+  background: var(--fb-green-hover);
+  border-color: var(--fb-green-hover);
+  color: #fff;
+}
+
+.fb-review {
+  border-bottom: 1px solid var(--fb-border);
+  padding: 1rem 0;
+}
+
+.fb-card {
+  background: var(--fb-surface);
+  border-color: var(--fb-border);
+}
+
+/* Four small posters overlapping each other, like Letterboxd list cards */
+.fb-list-posters {
+  display: flex;
+}
+
+.fb-list-posters img {
+  width: 25%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--fb-bg);
+  margin-right: -6%;
+}
+
+.fb-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #fff;
+}
+
+.fb-stat-label {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+}
+
+/* ========== Home hero ========== */
+.fb-hero-image {
+  max-width: 1200px;
+  height: 520px;
+  margin: 0 auto;
+  background: url('../assets/hero.webp') center top / cover no-repeat;
+
+  /* Two gradient masks: one fades the left and right edges, the other
+     the top and bottom. Each fade has several steps that start slowly and
+     end slowly (an "eased" fade), because a straight linear fade leaves a
+     visible line where it starts. Where the mask is transparent, the image
+     disappears into the page background. Only the middle 20% of the width
+     is fully visible, which gives a wide, soft feather on the sides. */
+  -webkit-mask-image:
+    linear-gradient(to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.06) 6%,
+      rgba(0, 0, 0, 0.18) 12%,
+      rgba(0, 0, 0, 0.38) 19%,
+      rgba(0, 0, 0, 0.62) 26%,
+      rgba(0, 0, 0, 0.84) 33%,
+      #000 40%,
+      #000 60%,
+      rgba(0, 0, 0, 0.84) 67%,
+      rgba(0, 0, 0, 0.62) 74%,
+      rgba(0, 0, 0, 0.38) 81%,
+      rgba(0, 0, 0, 0.18) 88%,
+      rgba(0, 0, 0, 0.06) 94%,
+      transparent 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.3) 8%,
+      rgba(0, 0, 0, 0.7) 16%,
+      #000 25%,
+      #000 40%,
+      rgba(0, 0, 0, 0.8) 52%,
+      rgba(0, 0, 0, 0.5) 66%,
+      rgba(0, 0, 0, 0.2) 80%,
+      rgba(0, 0, 0, 0.05) 92%,
+      transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.06) 6%,
+      rgba(0, 0, 0, 0.18) 12%,
+      rgba(0, 0, 0, 0.38) 19%,
+      rgba(0, 0, 0, 0.62) 26%,
+      rgba(0, 0, 0, 0.84) 33%,
+      #000 40%,
+      #000 60%,
+      rgba(0, 0, 0, 0.84) 67%,
+      rgba(0, 0, 0, 0.62) 74%,
+      rgba(0, 0, 0, 0.38) 81%,
+      rgba(0, 0, 0, 0.18) 88%,
+      rgba(0, 0, 0, 0.06) 94%,
+      transparent 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.3) 8%,
+      rgba(0, 0, 0, 0.7) 16%,
+      #000 25%,
+      #000 40%,
+      rgba(0, 0, 0, 0.8) 52%,
+      rgba(0, 0, 0, 0.5) 66%,
+      rgba(0, 0, 0, 0.2) 80%,
+      rgba(0, 0, 0, 0.05) 92%,
+      transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Negative margin pulls the text up over the bottom of the image */
+.fb-hero-content {
+  position: relative;
+  margin-top: -170px;
+}
+
+.fb-hero-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 768px) {
+  .fb-hero-image { height: 300px; }
+  .fb-hero-content { margin-top: -90px; }
+}
+
+/* ========== Footer ========== */
+.fb-footer {
+  border-top: 1px solid var(--fb-border);
+  color: var(--fb-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem 0;
+}
