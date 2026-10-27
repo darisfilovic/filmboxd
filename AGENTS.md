@@ -8,7 +8,7 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
 
 ## Technology stack
 - Frontend: HTML, CSS, JavaScript, jQuery, Bootstrap 5, single-page application (SPA) - https://github.com/amiletti/spapp
-- Backend: PHP 8.3 with FlightPHP (REST API), PDO, MySQL 8
+- Backend: PHP 8.3 with FlightPHP (REST API), PDO, MySQL 8.4
 - Local environment: Docker (web, db, phpmyadmin), not XAMPP
 - External API: TMDB, used to fill in movie details when an admin adds a movie
 

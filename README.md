@@ -6,7 +6,7 @@ University project for IT 2001 Web Programming.
 ## Tech stack
 - Frontend: HTML, CSS, JavaScript, Bootstrap 5 (SPA)
 - Backend: PHP, FlightPHP (REST API), PDO
-- Database: MySQL
+- Database: MySQL 8.4
 - External API: TMDB
 
 ## Database
