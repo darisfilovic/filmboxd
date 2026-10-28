@@ -51,17 +51,21 @@ Requires Docker.
 ```bash
    cp .env.example .env
 ```
-2. Start the containers:
+2. Copy the backend configuration template and use the same database password as in `.env`:
+```bash
+   cp backend/config/config.example.php backend/config/config.php
+```
+3. Start the containers:
 ```bash
    docker compose up -d
 ```
-3. Open the application:
+4. Open the application:
    - Frontend: http://localhost:8080/frontend/
    - Backend API: http://localhost:8080/backend/
    - phpMyAdmin: http://localhost:8081
 
-The database schema is loaded automatically on first start. If you change `.env`
-or `schema.sql`, reset the volume (this deletes all data):
+The database schema and sample data are loaded automatically on first start. If you change `.env`,
+`schema.sql` or `seed.sql`, reset the volume (this deletes all data):
 
 ```bash
 docker compose down -v
