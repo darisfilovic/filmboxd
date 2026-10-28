@@ -26,12 +26,22 @@ Full schema: [`database/schema.sql`](database/schema.sql)
 | list_items | the movies inside a list |
 | favourites | up to 4 favourite movies shown on a user's profile (limit enforced in the service layer) |
 
+The database schema and sample data are loaded automatically on first start
+
 Soft delete (a `status` column with `active` / `deleted`) is used on `users`, `movies`, `genres`, `reviews`, `lists` and `list_items`, so removing a record keeps the related data intact. The link tables `movie_genres` and `favourites` are deleted permanently.
 
 A user can review a movie only once (rating 1–5) and can add a movie to favourites or to a list only once.
 ## Roles
 - **admin**: manages the movie catalog and users
 - **member**: rates and reviews movies, creates personal lists
+
+### Test accounts
+
+| Role | Username | Email | Password |
+|---|---|---|---|
+| admin | admin | admin@filmboxd.com | admin123 |
+| member | sakib | sakib@filmboxd.com | member123 |
+| member | mehmed | mehmed@filmboxd.com | member123 |
 
 ## Running locally
 

@@ -15,7 +15,7 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
 ## Folder structure
 - frontend/: css/, js/, views/ (one HTML file per view), assets/
 - backend/: routes/, services/, dao/, middleware/, config/, logs/
-- database/: schema.sql
+- database/: schema.sql (tables), seed.sql (sample data)
 - docs/: AI_LOG.md and other documentation
 
 ## Frontend rules
