@@ -67,4 +67,25 @@ class BaseDao {
             }
         }
     }
+
+    public function delete (int $id): bool {
+        if ($this->softDelete) {
+            $sql = "UPDATE {$this->table} SET status = 'deleted' WHERE id = :id AND status = 'active'";
+        } else {
+            $sql = "DELETE FROM {$this->table} WHERE id = :id";
+        }
+        $stmt = $this->connection->prepare($sql);
+        $stmt->execute(['id' => $id]);
+        return $stmt->rowCount() > 0;
+    }
+
+    public function restore(int $id): bool {
+        if(!$this->softDelete){
+            throw new LogicException("Table {$this->table} does not support restore.");
+        }
+        $sql = "UPDATE {$this->table} SET status = 'active' WHERE id = :id AND status = 'deleted'";
+        $stmt = $this->connection->prepare($sql);
+        $stmt->execute(['id' => $id]);
+        return $stmt->rowCount() > 0;
+    }
 }
