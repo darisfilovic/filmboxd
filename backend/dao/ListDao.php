@@ -6,7 +6,7 @@ class ListDao extends BaseDao
     public function __construct()
     {
         parent::__construct('lists', [
-            'title', 'description', 'is_public'
+            'user_id', 'title', 'description', 'is_public'
         ]);
     }
 }
