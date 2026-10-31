@@ -3,3 +3,4 @@ backend/config/config.php
 backend/logs/*.log
 .env
 .DS_Store
+project-requirements.md

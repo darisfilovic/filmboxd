@@ -39,6 +39,7 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
 - Database tables are plural (users, movies), DAO and service classes singular.
 
 ## Rules for AI assistants
+- Course requirements and deadlines are in project-requirements.md (not committed).
 - Do not add new libraries or frameworks without asking me first.
 - Do not change the database schema without asking me first.
 - Never put passwords, keys or secrets in code. They belong in backend/config/config.php,
