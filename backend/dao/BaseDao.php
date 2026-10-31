@@ -7,6 +7,7 @@ class BaseDao
     protected string $table;
     protected array $columns;
     protected bool $softDelete;
+    protected string $selectColumns = '*';
 
     public function __construct(string $table, array $columns, bool $softDelete = true)
     {
@@ -18,7 +19,7 @@ class BaseDao
 
     public function getAll(): array
     {
-        $sql = "SELECT * FROM {$this->table}";
+        $sql = "SELECT {$this->selectColumns} FROM {$this->table}";
         if($this->softDelete) {
             $sql .= " WHERE status = 'active'";
         }
@@ -29,7 +30,7 @@ class BaseDao
 
     public function getById(int $id): ?array 
     {
-        $sql = "SELECT * FROM {$this->table} WHERE id = :id";
+        $sql = "SELECT {$this->selectColumns} FROM {$this->table} WHERE id = :id";
         if ($this->softDelete) {
             $sql .= " AND status = 'active'";
         }
