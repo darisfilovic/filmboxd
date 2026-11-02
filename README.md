@@ -6,7 +6,7 @@ University project for IT 2001 Web Programming.
 ## Tech stack
 - Frontend: HTML, CSS, JavaScript, Bootstrap 5 (SPA)
 - Backend: PHP, FlightPHP (REST API), PDO
-- Database: MySQL
+- Database: MySQL 8.4
 - External API: TMDB
 
 ## Database
@@ -26,12 +26,22 @@ Full schema: [`database/schema.sql`](database/schema.sql)
 | list_items | the movies inside a list |
 | favourites | up to 4 favourite movies shown on a user's profile (limit enforced in the service layer) |
 
+The database schema and sample data are loaded automatically on first start
+
 Soft delete (a `status` column with `active` / `deleted`) is used on `users`, `movies`, `genres`, `reviews`, `lists` and `list_items`, so removing a record keeps the related data intact. The link tables `movie_genres` and `favourites` are deleted permanently.
 
 A user can review a movie only once (rating 1–5) and can add a movie to favourites or to a list only once.
 ## Roles
 - **admin**: manages the movie catalog and users
 - **member**: rates and reviews movies, creates personal lists
+
+### Test accounts
+
+| Role | Username | Email | Password |
+|---|---|---|---|
+| admin | admin | admin@filmboxd.com | admin123 |
+| member | sakib | sakib@filmboxd.com | member123 |
+| member | mehmed | mehmed@filmboxd.com | member123 |
 
 ## Running locally
 
@@ -41,17 +51,21 @@ Requires Docker.
 ```bash
    cp .env.example .env
 ```
-2. Start the containers:
+2. Copy the backend configuration template and use the same database password as in `.env`:
+```bash
+   cp backend/config/config.example.php backend/config/config.php
+```
+3. Start the containers:
 ```bash
    docker compose up -d
 ```
-3. Open the application:
+4. Open the application:
    - Frontend: http://localhost:8080/frontend/
    - Backend API: http://localhost:8080/backend/
    - phpMyAdmin: http://localhost:8081
 
-The database schema is loaded automatically on first start. If you change `.env`
-or `schema.sql`, reset the volume (this deletes all data):
+The database schema and sample data are loaded automatically on first start. If you change `.env`,
+`schema.sql` or `seed.sql`, reset the volume (this deletes all data):
 
 ```bash
 docker compose down -v
