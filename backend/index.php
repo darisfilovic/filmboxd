@@ -19,4 +19,5 @@ Flight::route('GET /', function () {
 });
 require_once __DIR__ . '/routes/MovieRoutes.php';
 require_once __DIR__ . '/routes/GenreRoutes.php';
+require_once __DIR__ . '/routes/ReviewRoutes.php';
 Flight::start();
