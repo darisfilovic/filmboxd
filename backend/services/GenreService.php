@@ -59,7 +59,7 @@ class GenreService
 
     private function translateDbError(PDOException $e): Throwable
     {
-        if ($e->getCode() === '23000') {
+        if (($e->errorInfo[1] ?? null) === 1062) {
             return new InvalidArgumentException('A genre with this name already exists');
         }
         return $e;

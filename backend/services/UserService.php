@@ -87,7 +87,7 @@ class UserService
     {
         if (($e->errorInfo[1] ?? null) === 1062) {
             $detail = $e->errorInfo[2] ?? '';
-            if (str_contains($detail, 'email')) {
+            if (str_contains($detail, "key 'users.email'")) {
                 return new InvalidArgumentException('A user with this email already exists');
             }
             return new InvalidArgumentException('This username is already taken');

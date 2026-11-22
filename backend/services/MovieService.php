@@ -3,6 +3,10 @@ require_once __DIR__ . '/../dao/MovieDao.php';
 
 class MovieService
 {
+    private const FIELDS = [
+        'title' => true, 'release_year' => true, 'poster_url' => true, 'backdrop_url' => true,
+        'tagline' => true, 'director' => true, 'description' => true, 'tmdb_id' => true,
+    ];
     private MovieDao $movieDao;
 
     public function __construct()
@@ -27,6 +31,7 @@ class MovieService
     public function create(array $data): int
     {
         $this->validate($data, true);
+        $data = array_intersect_key($data, self::FIELDS);
         $data['title'] = trim($data['title']);
         return $this->insertMovie($data);
     }
@@ -35,13 +40,17 @@ class MovieService
     {
         $this->getById($id);
         $this->validate($data, false);
+        $data = array_intersect_key($data, self::FIELDS);
+        if (empty($data)) {
+            throw new InvalidArgumentException('Provide at least one movie field to update');
+        }
         if (isset($data['title'])) {
             $data['title'] = trim($data['title']);
         }
         try {
             $this->movieDao->update($id, $data);
         } catch (PDOException $e) {
-            $this->translateDbError($e);
+            throw $this->translateDbError($e);
         }
         return $this->getById($id);
     }
@@ -70,7 +79,7 @@ class MovieService
 
     private function translateDbError(PDOException $e): Throwable
     {
-        if ($e->getCode() === '23000') {
+        if (($e->errorInfo[1] ?? null) === 1062) {
             return new InvalidArgumentException('A movie with this TMDB id already exists');
         }
         return $e;
