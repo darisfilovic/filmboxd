@@ -24,4 +24,5 @@ require_once __DIR__ . '/routes/ListRoutes.php';
 require_once __DIR__ . '/routes/ListItemRoutes.php';
 require_once __DIR__ . '/routes/FavouriteRoutes.php';
 require_once __DIR__ . '/routes/MovieGenreRoutes.php';
+require_once __DIR__ . '/routes/UserRoutes.php';
 Flight::start();
