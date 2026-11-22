@@ -76,3 +76,87 @@
    PDO unchanged. While testing, I noticed that inserting `is_public => false` failed with MySQL error 1366 (`Incorrect integer value: ''`), because `false` becomes an empty string. I
    reproduced it in the container and added a private `normalizeBooleans()` in
    `BaseDao` that converts booleans to 0 or 1 before `insert` and `update`.
+
+
+## Milestone 3
+
+### Tools and tasks
+- **Claude**: guided me through the service layer, the
+  FlightPHP routes, the TMDB integration and the API documentation. Unlike
+  Milestone 2, the deadline was close, so the working mode changed: for every
+  entity Claude first explained the concept (what a service does, how exceptions become HTTP status codes), then showed me code snippetes and pseude-code in the chat and explained it function by function. I typed the code into the project files myself, ran `php -l` and the `curl` tests that Claude gave me, and committed everything myself. Claude did not run any git commands that change the repository.
+- **Claude** read my files after I wrote them, ran its own `curl` tests against my
+  running API to check them, and pointed out problems (see below).
+- **Claude wrote these files directly into the repository** (I reviewed them
+  before committing): `backend/openapi.json` (generated with a small throwaway
+  Python script that is not in the repository), `backend/swagger.html`, and the
+  documentation changes in this file, `AGENTS.md` and `README.md`.
+- **Skill evaluation:** I asked Claude to check the "vibe-wise" learning skill. I
+  decided not to install it, because its default flow is "AI writes the code after
+  I approve a design", and because setting it up would cost time I did not have.
+- Files: `backend/services/` (`MovieService`, `GenreService`, `ReviewService`,
+  `ListService`, `ListItemService`, `FavouriteService`, `MovieGenreService`,
+  `UserService`, `TmdbService`), `backend/routes/` (one `*Routes.php` per
+  entity plus `TmdbRoutes.php`), the global error handler in `backend/index.php`,
+  new DAO helper methods (`ReviewDao::getByMovieId`, `ListItemDao::getByListId`,
+  `FavouriteDao::getByUserId`), `backend/openapi.json`, `backend/swagger.html`,
+  `config.example.php` (placeholder for the TMDB token).
+- Main prompts (summarized, I wrote them in bosnian):
+  - "See project-requirements.md and guide me in my coding journey. Create me a plan for 
+  finishing milestone3. I will write service then route for each entity. Explain concepts
+  and edge cases that I should be aware of."
+  - "Act as a tutor. You are not allowed to write code, only check my work and teach
+  me how to check and write it myself. I want to learn not copy and paste."
+  - "Help me create concept for private function for validation MovieService class."
+  - "Can I call Swagger UI with CDN and links?"
+  - "Create openapi.json file based on every endopoint in my project."
+  - "Could you clean up my README.md using conventions that you know of?"
+  - etc...
+
+
+### Design decisions I made or approved
+- Services throw exceptions and know nothing about HTTP. A single error handler in
+  `index.php` turns them into status codes (`InvalidArgumentException` is 400,
+  `RuntimeException` with code 404 or 503 is 404 or 503, everything else is a
+  generic 500 without details). Routes therefore contain no `try/catch`.
+- Database constraint errors (MySQL 1062 duplicate, 1452 missing foreign key) are
+  translated to friendly 400 messages in the service (`translateDbError`).
+- New users always get the `member` role, even if the request sends `admin`.
+  Passwords are hashed in `UserService`; `password_hash` is never returned.
+- `list_items` and `favourites` have no update endpoint: a row is only a link, so
+  it is deleted and added again. The limit of 4 favourites is checked in
+  `FavouriteService`.
+- API documentation is a hand-readable OpenAPI 3 file plus a Swagger UI page that
+  loads from a CDN, so no new Composer library was needed.
+- The TMDB token is stored only in `backend/config/config.php`. Requests use a
+  3 s connect and 5 s total timeout; failures are written to `error_log` and the
+  user gets a 503 with a friendly message.
+
+### Where the AI was wrong
+1. **Error handler used `Flight::json()`.** The first version of the global error
+   handler ended with `Flight::json(...)`. Requesting a movie that does not exist
+   returned `200 OK` with an empty body instead of `404`. I noticed that something
+   was wrong; Claude reproduced it with `curl` and read `Engine.php` in the
+   FlightPHP vendor folder: in FlightPHP 3 `json()` only writes to the response
+   buffer, and the buffer is not sent when an exception stops the route. The fix
+   is `Flight::jsonHalt()`, which sends the response immediately.
+2. **`insertMovie()` could end without returning an `int`.** The AI's helper
+   `handleDuplicate()` always threw, but PHP cannot see that, so the `catch` branch
+   of a method declared `: int` had no `return`. I spotted it and asked. The fix
+   was to make the helper `translateDbError()` return the exception, and to
+   write `throw $this->translateDbError($e)` directly in the `catch` block.
+3. **Wrong id in the test instructions.** The AI told me to test `PUT` and `DELETE`
+   with movie id `7`, but my new movie had id `9`, because MySQL also uses up
+   auto-increment numbers on failed inserts (the duplicate `tmdb_id` test). The
+   request returned `404` and I thought the code was broken. The correct way is to
+   check the real id with `GET /movies` first.
+4. **Broken test scripts.** Two of the AI's test scripts gave false failures: one
+   used a user id that does not exist in my seed data, and another used `${IDS[0]}`
+   and a variable named `GID`, which do not work in zsh (arrays start at 1 and
+   `GID` is read-only). The results looked like bugs in my code. I noticed that the
+   status codes did not match what the code does, and Claude re-ran the checks
+   with real ids and fixed the scripts.
+5. **Test left rows in my database.** During its own checks Claude created a test
+   movie and some temporary genres, and once added a movie-genre link by mistake.
+   It removed them again (soft delete / `DELETE`), but the deleted rows still exist
+   with `status = 'deleted'`.
