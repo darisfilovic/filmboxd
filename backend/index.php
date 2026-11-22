@@ -1,8 +1,21 @@
 <?php
 require __DIR__ . '/vendor/autoload.php';
-
+Flight::map('error', function (Throwable $e) {
+    if ($e instanceof InvalidArgumentException) {
+        $status = 400;
+        $message = $e->getMessage();
+    } elseif ($e instanceof RuntimeException && $e->getCode() === 404) {
+        $status = 404;
+        $message = $e->getMessage();
+    } else {
+        $status = 500;
+        $message = 'Internal server error';
+        error_log($e->getMessage());
+    }
+    Flight::jsonHalt(['error' => $message], $status);
+});
 Flight::route('GET /', function () {
     Flight::json(['status' => 'ok']);
 });
-
+require_once __DIR__ . '/routes/MovieRoutes.php';
 Flight::start();
