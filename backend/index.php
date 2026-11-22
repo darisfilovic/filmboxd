@@ -18,4 +18,5 @@ Flight::route('GET /', function () {
     Flight::json(['status' => 'ok']);
 });
 require_once __DIR__ . '/routes/MovieRoutes.php';
+require_once __DIR__ . '/routes/GenreRoutes.php';
 Flight::start();
