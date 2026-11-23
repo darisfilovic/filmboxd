@@ -1,0 +1,28 @@
+<?php
+
+require_once __DIR__ . '/../services/FavouriteService.php';
+
+Flight::register('favouriteService', 'FavouriteService');
+
+Flight::route('GET /favourites', function () {
+    Flight::json(Flight::favouriteService()->getAll());
+});
+
+Flight::route('GET /favourites/@id:[0-9]+', function ($id) {
+    Flight::json(Flight::favouriteService()->getById($id));
+});
+
+Flight::route('GET /users/@id:[0-9]+/favourites', function ($id) {
+    Flight::json(Flight::favouriteService()->getByUserId($id));
+});
+
+Flight::route('POST /favourites', function () {
+    $data = Flight::request()->data->getData();
+    $id = Flight::favouriteService()->create($data);
+    Flight::json(Flight::favouriteService()->getById($id), 201);
+});
+
+Flight::route('DELETE /favourites/@id:[0-9]+', function ($id) {
+    Flight::favouriteService()->delete($id);
+    Flight::json(['message' => 'Favourite removed']);
+});

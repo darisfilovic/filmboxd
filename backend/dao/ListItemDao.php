@@ -9,4 +9,12 @@ class ListItemDao extends BaseDao
             'list_id', 'movie_id'
         ]);
     }
+    public function getByListId(int $listId): array
+    {
+        $stmt = $this->connection->prepare(
+            "SELECT * FROM list_items WHERE list_id = :list_id AND status = 'active'"
+        );
+        $stmt->execute(['list_id' => $listId]);
+        return $stmt->fetchAll();
+    }
 }

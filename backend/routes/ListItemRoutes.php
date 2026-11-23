@@ -1,0 +1,33 @@
+<?php
+
+require_once __DIR__ . '/../services/ListItemService.php';
+
+Flight::register('listItemService', 'ListItemService');
+
+Flight::route('GET /list-items', function () {
+    Flight::json(Flight::listItemService()->getAll());
+});
+
+Flight::route('GET /list-items/@id:[0-9]+', function ($id) {
+    Flight::json(Flight::listItemService()->getById($id));
+});
+
+Flight::route('GET /lists/@id:[0-9]+/items', function ($id) {
+    Flight::json(Flight::listItemService()->getByListId($id));
+});
+
+Flight::route('POST /list-items', function () {
+    $data = Flight::request()->data->getData();
+    $id = Flight::listItemService()->create($data);
+    Flight::json(Flight::listItemService()->getById($id), 201);
+});
+
+Flight::route('DELETE /list-items/@id:[0-9]+', function ($id) {
+    Flight::listItemService()->delete($id);
+    Flight::json(['message' => 'List item deleted']);
+});
+
+Flight::route('PATCH /list-items/@id:[0-9]+/restore', function ($id) {
+    Flight::listItemService()->restore($id);
+    Flight::json(['message' => 'List item restored']);
+});

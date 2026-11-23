@@ -1,8 +1,29 @@
 <?php
 require __DIR__ . '/vendor/autoload.php';
-
+Flight::map('error', function (Throwable $e) {
+    if ($e instanceof InvalidArgumentException) {
+        $status = 400;
+        $message = $e->getMessage();
+    } elseif ($e instanceof RuntimeException && in_array($e->getCode(), [404, 503], true)) {
+        $status = $e->getCode();
+        $message = $e->getMessage();
+    } else {
+        $status = 500;
+        $message = 'Internal server error';
+        error_log($e->getMessage());
+    }
+    Flight::jsonHalt(['error' => $message], $status);
+});
 Flight::route('GET /', function () {
     Flight::json(['status' => 'ok']);
 });
-
+require_once __DIR__ . '/routes/MovieRoutes.php';
+require_once __DIR__ . '/routes/GenreRoutes.php';
+require_once __DIR__ . '/routes/ReviewRoutes.php';
+require_once __DIR__ . '/routes/ListRoutes.php';
+require_once __DIR__ . '/routes/ListItemRoutes.php';
+require_once __DIR__ . '/routes/FavouriteRoutes.php';
+require_once __DIR__ . '/routes/MovieGenreRoutes.php';
+require_once __DIR__ . '/routes/UserRoutes.php';
+require_once __DIR__ . '/routes/TmdbRoutes.php';
 Flight::start();

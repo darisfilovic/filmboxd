@@ -9,4 +9,12 @@ class ReviewDao extends BaseDao
             'user_id', 'movie_id', 'rating', 'comment'
         ]);
     }
+    public function getByMovieId(int $movieId): array
+    {
+        $stmt = $this->connection->prepare(
+            "SELECT * FROM reviews WHERE movie_id = :movie_id AND status = 'active'"
+        );
+        $stmt->execute(['movie_id' => $movieId]);
+        return $stmt->fetchAll();
+    }
 }

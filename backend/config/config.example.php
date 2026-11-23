@@ -7,4 +7,7 @@ return [
         'user' => 'filmboxd_app',
         'password' => '',
     ],
+    'tmdb' => [
+        'read_token' => '',
+    ],
 ];
