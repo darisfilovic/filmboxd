@@ -4,3 +4,4 @@ backend/logs/*.log
 .env
 .DS_Store
 project-requirements.md
+notes.md
