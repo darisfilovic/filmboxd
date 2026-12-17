@@ -8,3 +8,8 @@ Flight::route('POST /auth/login', function () {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::authService()->login($data));
 });
+
+Flight::route('POST /auth/register', function () {
+    $data = Flight::request()->data->getData();
+    Flight::json(Flight::authService()->register($data), 201);
+});

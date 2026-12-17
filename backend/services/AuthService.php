@@ -1,17 +1,20 @@
 <?php
 require_once __DIR__ . '/../dao/UserDao.php';
+require_once __DIR__ . '/UserService.php';
 
 use Firebase\JWT\JWT;
 
 class AuthService
 {
     private UserDao $userDao;
+    private UserService $userService;
     private string $secret;
     private int $expiresIn;
 
     public function __construct()
     {
         $this->userDao = new UserDao();
+        $this->userService = new UserService();
         $config = require __DIR__ . '/../config/config.php';
         $this->secret = $config['jwt']['secret'] ?? '';
         $this->expiresIn = (int) ($config['jwt']['expires_in'] ?? 3600);
@@ -39,6 +42,13 @@ class AuthService
             'token' => $this->createToken($user),
             'user' => $user,
         ];
+    }
+    
+    public function register(array $data): array
+    {
+        $id = $this->userService->create($data);
+
+        return $this->userService->getById($id);
     }
 
     private function createToken(array $user): string
