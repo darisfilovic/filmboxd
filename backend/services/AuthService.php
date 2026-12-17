@@ -3,6 +3,7 @@ require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/UserService.php';
 
 use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 
 class AuthService
 {
@@ -43,12 +44,23 @@ class AuthService
             'user' => $user,
         ];
     }
-    
+
     public function register(array $data): array
     {
         $id = $this->userService->create($data);
 
         return $this->userService->getById($id);
+    }
+
+    public function decodeToken(string $token): array
+    {
+        try {
+            $decoded = JWT::decode($token, new Key($this->secret, 'HS256'));
+        } catch (Exception $e) {
+            throw new RuntimeException('Invalid or expired token', 401);
+        }
+
+        return (array) $decoded->user;
     }
 
     private function createToken(array $user): string
