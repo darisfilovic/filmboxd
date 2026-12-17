@@ -1,0 +1,62 @@
+<?php
+require_once __DIR__ . '/../dao/UserDao.php';
+
+use Firebase\JWT\JWT;
+
+class AuthService
+{
+    private UserDao $userDao;
+    private string $secret;
+    private int $expiresIn;
+
+    public function __construct()
+    {
+        $this->userDao = new UserDao();
+        $config = require __DIR__ . '/../config/config.php';
+        $this->secret = $config['jwt']['secret'] ?? '';
+        $this->expiresIn = (int) ($config['jwt']['expires_in'] ?? 3600);
+    }
+
+    public function login(array $data): array
+    {
+        if (
+            !isset($data['email'], $data['password'])
+            || !is_string($data['email']) || !is_string($data['password'])
+            || trim($data['email']) === '' || $data['password'] === ''
+        ) {
+            throw new InvalidArgumentException('Email and password are required');
+        }
+
+        $email = strtolower(trim($data['email']));
+        $user = $this->userDao->getByEmail($email);
+
+        if ($user === null || !password_verify($data['password'], $user['password_hash'])) {
+            throw new RuntimeException('Invalid email or password', 401);
+        }
+        unset($user['password_hash']);
+
+        return [
+            'token' => $this->createToken($user),
+            'user' => $user,
+        ];
+    }
+
+    private function createToken(array $user): string
+    {
+        if ($this->secret === '') {
+            throw new RuntimeException('JWT secret is not configured');
+        }
+
+        $now = time();
+        $payload = [
+            'iat' => $now,
+            'exp' => $now + $this->expiresIn,
+            'user' => [
+                'id' => (int) $user['id'],
+                'user_name' => $user['user_name'],
+                'role' => $user['role'],
+            ],
+        ];
+        return JWT::encode($payload, $this->secret, 'HS256');
+    }
+}

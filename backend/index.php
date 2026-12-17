@@ -4,7 +4,7 @@ Flight::map('error', function (Throwable $e) {
     if ($e instanceof InvalidArgumentException) {
         $status = 400;
         $message = $e->getMessage();
-    } elseif ($e instanceof RuntimeException && in_array($e->getCode(), [404, 503], true)) {
+    } elseif ($e instanceof RuntimeException && in_array($e->getCode(), [401, 404, 503], true)) {
         $status = $e->getCode();
         $message = $e->getMessage();
     } else {
@@ -26,4 +26,5 @@ require_once __DIR__ . '/routes/FavouriteRoutes.php';
 require_once __DIR__ . '/routes/MovieGenreRoutes.php';
 require_once __DIR__ . '/routes/UserRoutes.php';
 require_once __DIR__ . '/routes/TmdbRoutes.php';
+require_once __DIR__ . '/routes/AuthRoutes.php';
 Flight::start();
