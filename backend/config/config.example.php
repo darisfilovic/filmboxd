@@ -10,4 +10,8 @@ return [
     'tmdb' => [
         'read_token' => '',
     ],
+    'jwt' => [
+        'secret' => '',
+        'expires_in' => 3600,
+    ],
 ];
