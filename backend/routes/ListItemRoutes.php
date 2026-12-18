@@ -18,12 +18,12 @@ Flight::group('', function () {
 
     Flight::route('POST /list-items', function () {
         $data = Flight::request()->data->getData();
-        $id = Flight::listItemService()->create($data);
+        $id = Flight::listItemService()->create($data, Flight::get('user'));
         Flight::json(Flight::listItemService()->getById($id), 201);
     });
 
     Flight::route('DELETE /list-items/@id:[0-9]+', function ($id) {
-        Flight::listItemService()->delete($id);
+        Flight::listItemService()->delete($id, Flight::get('user'));
         Flight::json(['message' => 'List item deleted']);
     });
 

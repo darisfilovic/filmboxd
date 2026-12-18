@@ -29,12 +29,10 @@ class ReviewService
         return $review;
     }
 
-    public function create(array $data): int
+    public function create(array $data, array $user): int
     {
-        foreach (['user_id', 'movie_id'] as $field) {
-            if (!isset($data[$field]) || filter_var($data[$field], FILTER_VALIDATE_INT) === false || $data[$field] < 1) {
-                throw new InvalidArgumentException("$field must be a positive integer");
-            }
+        if (!isset($data['movie_id']) || filter_var($data['movie_id'], FILTER_VALIDATE_INT) === false || $data['movie_id'] < 1) {
+            throw new InvalidArgumentException('movie_id must be a positive integer');
         }
         if (!isset($data['rating'])) {
             throw new InvalidArgumentException('Rating is required');
@@ -42,7 +40,7 @@ class ReviewService
         $this->validate($data);
 
         $insertData = [
-            'user_id' => (int)$data['user_id'],
+            'user_id' => (int)$user['id'],
             'movie_id' => (int)$data['movie_id'],
             'rating' => (int)$data['rating'],
             'comment' => $data['comment'] ?? null,
@@ -54,9 +52,12 @@ class ReviewService
         }
     }
 
-    public function update(int $id, array $data): array
+    public function update(int $id, array $data, array $user): array
     {
-        $this->getById($id);
+        $review = $this->getById($id);
+        if ((int)$review['user_id'] !== (int)$user['id']) {
+            throw new RuntimeException('You can only edit your own review', 403);
+        }
         $this->validate($data);
 
         $updateData = array_intersect_key($data, ['rating' => true, 'comment' => true]);
@@ -67,9 +68,12 @@ class ReviewService
         return $this->getById($id);
     }
 
-    public function delete(int $id): void
+    public function delete(int $id, array $user): void
     {
-        $this->getById($id);
+        $review = $this->getById($id);
+        if ((int)$review['user_id'] !== (int)$user['id'] && $user['role'] !== 'admin') {
+            throw new RuntimeException('You can only delete your own review', 403);
+        }
         $this->reviewDao->delete($id);
     }
 

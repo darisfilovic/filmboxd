@@ -22,17 +22,17 @@ Flight::group('', function () {
 
     Flight::route('POST /reviews', function () {
         $data = Flight::request()->data->getData();
-        $id = Flight::reviewService()->create($data);
+        $id = Flight::reviewService()->create($data, Flight::get('user'));
         Flight::json(Flight::reviewService()->getById($id), 201);
     });
 
     Flight::route('PUT /reviews/@id:[0-9]+', function ($id) {
         $data = Flight::request()->data->getData();
-        Flight::json(Flight::reviewService()->update($id, $data));
+        Flight::json(Flight::reviewService()->update($id, $data, Flight::get('user')));
     });
 
     Flight::route('DELETE /reviews/@id:[0-9]+', function ($id) {
-        Flight::reviewService()->delete($id);
+        Flight::reviewService()->delete($id, Flight::get('user'));
         Flight::json(['message' => 'Review deleted']);
     });
 

@@ -24,15 +24,12 @@ class ListService
         return $list;
     }
 
-    public function create(array $data): int
+    public function create(array $data, array $user): int
     {
-        if (!isset($data['user_id']) || filter_var($data['user_id'], FILTER_VALIDATE_INT) === false || $data['user_id'] < 1) {
-            throw new InvalidArgumentException('user_id must be a positive integer');
-        }
         $this->validate($data, true);
 
         $insertData = array_intersect_key($data, ['title' => true, 'description' => true, 'is_public' => true]);
-        $insertData['user_id'] = (int)$data['user_id'];
+        $insertData['user_id'] = (int)$user['id'];
         $insertData['title'] = trim($insertData['title']);
         if (isset($insertData['is_public'])) {
             $insertData['is_public'] = $this->toBool($insertData['is_public']);
@@ -44,9 +41,12 @@ class ListService
         }
     }
 
-    public function update(int $id, array $data): array
+    public function update(int $id, array $data, array $user): array
     {
-        $this->getById($id);
+        $list = $this->getById($id);
+        if ((int)$list['user_id'] !== (int)$user['id']) {
+            throw new RuntimeException('You can only edit your own list', 403);
+        }
         $this->validate($data, false);
 
         $updateData = array_intersect_key($data, ['title' => true, 'description' => true, 'is_public' => true]);
@@ -63,9 +63,12 @@ class ListService
         return $this->getById($id);
     }
 
-    public function delete(int $id): void
+    public function delete(int $id, array $user): void
     {
-        $this->getById($id);
+        $list = $this->getById($id);
+        if ((int)$list['user_id'] !== (int)$user['id'] && $user['role'] !== 'admin') {
+            throw new RuntimeException('You can only delete your own list', 403);
+        }
         $this->listDao->delete($id);
     }
 

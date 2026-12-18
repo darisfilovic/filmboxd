@@ -4,7 +4,7 @@ Flight::map('error', function (Throwable $e) {
     if ($e instanceof InvalidArgumentException) {
         $status = 400;
         $message = $e->getMessage();
-    } elseif ($e instanceof RuntimeException && in_array($e->getCode(), [401, 404, 503], true)) {
+    } elseif ($e instanceof RuntimeException && in_array($e->getCode(), [401, 403, 404, 503], true)) {
         $status = $e->getCode();
         $message = $e->getMessage();
     } else {

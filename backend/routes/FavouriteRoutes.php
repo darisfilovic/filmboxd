@@ -18,12 +18,12 @@ Flight::group('', function () {
 
     Flight::route('POST /favourites', function () {
         $data = Flight::request()->data->getData();
-        $id = Flight::favouriteService()->create($data);
+        $id = Flight::favouriteService()->create($data, Flight::get('user'));
         Flight::json(Flight::favouriteService()->getById($id), 201);
     });
 
     Flight::route('DELETE /favourites/@id:[0-9]+', function ($id) {
-        Flight::favouriteService()->delete($id);
+        Flight::favouriteService()->delete($id, Flight::get('user'));
         Flight::json(['message' => 'Favourite removed']);
     });
 }, [new AuthMiddleware()]);

@@ -1,13 +1,15 @@
 <?php
 require_once __DIR__ . '/../dao/ListItemDao.php';
-
+require_once __DIR__ . '/ListService.php';
 class ListItemService
 {
     private ListItemDao $listItemDao;
+    private ListService $listService;
 
     public function __construct()
     {
         $this->listItemDao = new ListItemDao();
+        $this->listService = new ListService();
     }
 
     public function getAll(): array
@@ -29,13 +31,14 @@ class ListItemService
         return $item;
     }
 
-    public function create(array $data): int
+    public function create(array $data, array $user): int
     {
         foreach (['list_id', 'movie_id'] as $field) {
             if (!isset($data[$field]) || filter_var($data[$field], FILTER_VALIDATE_INT) === false || $data[$field] < 1) {
                 throw new InvalidArgumentException("$field must be a positive integer");
             }
         }
+        $this->assertListOwner((int)$data['list_id'], $user);
         try {
             return $this->listItemDao->insert([
                 'list_id' => (int)$data['list_id'],
@@ -46,9 +49,10 @@ class ListItemService
         }
     }
 
-    public function delete(int $id): void
+    public function delete(int $id, array $user): void
     {
-        $this->getById($id);
+        $item = $this->getById($id);
+        $this->assertListOwner((int)$item['list_id'], $user);
         $this->listItemDao->delete($id);
     }
 
@@ -56,6 +60,14 @@ class ListItemService
     {
         if (!$this->listItemDao->restore($id)) {
             throw new RuntimeException('Deleted list item not found', 404);
+        }
+    }
+
+    private function assertListOwner(int $listId, array $user): void
+    {
+        $list = $this->listService->getById($listId);
+        if ((int)$list['user_id'] !== (int)$user['id']) {
+            throw new RuntimeException('You can only change your own list', 403);
         }
     }
 

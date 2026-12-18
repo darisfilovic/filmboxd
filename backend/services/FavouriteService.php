@@ -30,14 +30,12 @@ class FavouriteService
         return $favourite;
     }
 
-    public function create(array $data): int
+    public function create(array $data, array $user): int
     {
-        foreach (['user_id', 'movie_id'] as $field) {
-            if (!isset($data[$field]) || filter_var($data[$field], FILTER_VALIDATE_INT) === false || $data[$field] < 1) {
-                throw new InvalidArgumentException("$field must be a positive integer");
-            }
+        if (!isset($data['movie_id']) || filter_var($data['movie_id'], FILTER_VALIDATE_INT) === false || $data['movie_id'] < 1) {
+            throw new InvalidArgumentException('movie_id must be a positive integer');
         }
-        $userId = (int)$data['user_id'];
+        $userId = (int)$user['id'];
         if (count($this->favouriteDao->getByUserId($userId)) >= self::MAX_FAVOURITES) {
             throw new InvalidArgumentException('You can have at most ' . self::MAX_FAVOURITES . ' favourite movies');
         }
@@ -51,12 +49,14 @@ class FavouriteService
         }
     }
 
-    public function delete(int $id): void
+    public function delete(int $id, array $user): void
     {
-        $this->getById($id);
+        $favourite = $this->getById($id);
+        if ((int)$favourite['user_id'] !== (int)$user['id']) {
+            throw new RuntimeException('You can only remove your own favourite', 403);
+        }
         $this->favouriteDao->delete($id);
     }
-
     private function translateDbError(PDOException $e): Throwable
     {
         $mysqlCode = $e->errorInfo[1] ?? null;

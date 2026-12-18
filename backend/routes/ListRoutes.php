@@ -14,17 +14,17 @@ Flight::group('', function () {
 
     Flight::route('POST /lists', function () {
         $data = Flight::request()->data->getData();
-        $id = Flight::listService()->create($data);
+        $id = Flight::listService()->create($data, Flight::get('user'));
         Flight::json(Flight::listService()->getById($id), 201);
     });
 
     Flight::route('PUT /lists/@id:[0-9]+', function ($id) {
         $data = Flight::request()->data->getData();
-        Flight::json(Flight::listService()->update($id, $data));
+        Flight::json(Flight::listService()->update($id, $data, Flight::get('user')));
     });
 
     Flight::route('DELETE /lists/@id:[0-9]+', function ($id) {
-        Flight::listService()->delete($id);
+        Flight::listService()->delete($id, Flight::get('user'));
         Flight::json(['message' => 'List deleted']);
     });
 
