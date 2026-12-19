@@ -6,17 +6,17 @@ require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 Flight::register('listService', 'ListService');
 Flight::group('', function () {
     Flight::route('GET /lists', function () {
-        Flight::json(Flight::listService()->getAll());
+        Flight::json(Flight::listService()->getAll(Flight::get('user')));
     });
 
     Flight::route('GET /lists/@id:[0-9]+', function ($id) {
-        Flight::json(Flight::listService()->getById($id));
+        Flight::json(Flight::listService()->getById($id, Flight::get('user')));
     });
 
     Flight::route('POST /lists', function () {
         $data = Flight::request()->data->getData();
         $id = Flight::listService()->create($data, Flight::get('user'));
-        Flight::json(Flight::listService()->getById($id), 201);
+        Flight::json(Flight::listService()->getById($id, Flight::get('user')), 201);
     });
 
     Flight::route('PUT /lists/@id:[0-9]+', function ($id) {

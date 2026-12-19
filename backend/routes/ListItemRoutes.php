@@ -6,21 +6,21 @@ require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 Flight::register('listItemService', 'ListItemService');
 Flight::group('', function () {
     Flight::route('GET /list-items', function () {
-        Flight::json(Flight::listItemService()->getAll());
+        Flight::json(Flight::listItemService()->getAll(Flight::get('user')));
     });
 
     Flight::route('GET /list-items/@id:[0-9]+', function ($id) {
-        Flight::json(Flight::listItemService()->getById($id));
+        Flight::json(Flight::listItemService()->getById($id, Flight::get('user')));
     });
 
     Flight::route('GET /lists/@id:[0-9]+/items', function ($id) {
-        Flight::json(Flight::listItemService()->getByListId($id));
+        Flight::json(Flight::listItemService()->getByListId($id, Flight::get('user')));
     });
 
     Flight::route('POST /list-items', function () {
         $data = Flight::request()->data->getData();
         $id = Flight::listItemService()->create($data, Flight::get('user'));
-        Flight::json(Flight::listItemService()->getById($id), 201);
+        Flight::json(Flight::listItemService()->getById($id, Flight::get('user')), 201);
     });
 
     Flight::route('DELETE /list-items/@id:[0-9]+', function ($id) {

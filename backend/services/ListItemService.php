@@ -12,21 +12,34 @@ class ListItemService
         $this->listService = new ListService();
     }
 
-    public function getAll(): array
+    public function getAll(array $user): array
     {
-        return $this->listItemDao->getAll();
+        if ($user['role'] === 'admin') {
+            return $this->listItemDao->getAll();
+        }
+        return $this->listItemDao->getVisibleTo((int)$user['id']);
     }
 
-    public function getByListId(int $listId): array
+    public function getByListId(int $listId, array $user): array
     {
+        // Throws 404 when the list does not exist or the user may not see it.
+        $this->listService->getById($listId, $user);
         return $this->listItemDao->getByListId($listId);
     }
 
-    public function getById(int $id): array
+    public function getById(int $id, array $user): array
     {
         $item = $this->listItemDao->getById($id);
         if ($item === null) {
             throw new RuntimeException('List item not found', 404);
+        }
+        try {
+            $this->listService->getById((int)$item['list_id'], $user);
+        } catch (RuntimeException $e) {
+            if ($e->getCode() === 404) {
+                throw new RuntimeException('List item not found', 404);
+            }
+            throw $e;
         }
         return $item;
     }
@@ -51,7 +64,7 @@ class ListItemService
 
     public function delete(int $id, array $user): void
     {
-        $item = $this->getById($id);
+        $item = $this->getById($id, $user);
         $this->assertListOwner((int)$item['list_id'], $user);
         $this->listItemDao->delete($id);
     }
@@ -65,7 +78,7 @@ class ListItemService
 
     private function assertListOwner(int $listId, array $user): void
     {
-        $list = $this->listService->getById($listId);
+        $list = $this->listService->getById($listId, $user);
         if ((int)$list['user_id'] !== (int)$user['id']) {
             throw new RuntimeException('You can only change your own list', 403);
         }

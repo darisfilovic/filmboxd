@@ -908,6 +908,7 @@
           "Lists"
         ],
         "summary": "List all lists",
+        "description": "Members get public lists and their own private lists. Admins get every active list.",
         "responses": {
           "200": {
             "description": "OK",
@@ -989,6 +990,7 @@
           "Lists"
         ],
         "summary": "Get a list by id",
+        "description": "A private list of another user returns 404, unless the caller is admin.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1205,6 +1207,7 @@
           "List items"
         ],
         "summary": "List all list-items",
+        "description": "Members get the items of public lists and of their own lists. Admins get every active item.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1286,6 +1289,7 @@
           "List items"
         ],
         "summary": "Get a list item by id",
+        "description": "An item of another user's private list returns 404, unless the caller is admin.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2039,6 +2043,7 @@
           "List items"
         ],
         "summary": "List movies (items) in a list",
+        "description": "Returns 404 when the list does not exist or is another user's private list (admins see every list).",
         "responses": {
           "200": {
             "description": "OK",
@@ -2049,6 +2054,16 @@
                   "items": {
                     "$ref": "#/components/schemas/ListItem"
                   }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

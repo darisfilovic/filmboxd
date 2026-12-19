@@ -10,18 +10,29 @@ class ListService
         $this->listDao = new ListDao();
     }
 
-    public function getAll(): array
+    public function getAll(array $user): array
     {
-        return $this->listDao->getAll();
+        if ($user['role'] === 'admin') {
+            return $this->listDao->getAll();
+        }
+        return $this->listDao->getVisibleTo((int)$user['id']);
     }
 
-    public function getById(int $id): array
+    public function getById(int $id, array $user): array
     {
         $list = $this->listDao->getById($id);
-        if ($list === null) {
+        // A private list of another user answers 404, so its existence is not revealed.
+        if ($list === null || !$this->canView($list, $user)) {
             throw new RuntimeException('List not found', 404);
         }
         return $list;
+    }
+
+    private function canView(array $list, array $user): bool
+    {
+        return (bool)$list['is_public']
+            || (int)$list['user_id'] === (int)$user['id']
+            || $user['role'] === 'admin';
     }
 
     public function create(array $data, array $user): int
@@ -43,7 +54,7 @@ class ListService
 
     public function update(int $id, array $data, array $user): array
     {
-        $list = $this->getById($id);
+        $list = $this->getById($id, $user);
         if ((int)$list['user_id'] !== (int)$user['id']) {
             throw new RuntimeException('You can only edit your own list', 403);
         }
@@ -60,12 +71,12 @@ class ListService
             $updateData['is_public'] = $this->toBool($updateData['is_public']);
         }
         $this->listDao->update($id, $updateData);
-        return $this->getById($id);
+        return $this->getById($id, $user);
     }
 
     public function delete(int $id, array $user): void
     {
-        $list = $this->getById($id);
+        $list = $this->getById($id, $user);
         if ((int)$list['user_id'] !== (int)$user['id'] && $user['role'] !== 'admin') {
             throw new RuntimeException('You can only delete your own list', 403);
         }
