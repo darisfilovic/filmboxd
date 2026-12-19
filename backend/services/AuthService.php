@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/UserService.php';
+require_once __DIR__ . '/LogService.php';
 
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
@@ -38,6 +39,7 @@ class AuthService
             throw new RuntimeException('Invalid email or password', 401);
         }
         unset($user['password_hash']);
+        LogService::info("Login user={$user['id']} role={$user['role']}");
 
         return [
             'token' => $this->createToken($user),
@@ -48,6 +50,7 @@ class AuthService
     public function register(array $data): array
     {
         $id = $this->userService->create($data);
+        LogService::info("Registration user=$id role=member");
 
         return $this->userService->getById($id);
     }

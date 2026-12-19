@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/LogService.php';
 
 class TmdbService
 {
@@ -53,9 +54,10 @@ class TmdbService
     private function request(string $path, array $params): array
     {
         if ($this->token === '') {
-            error_log('TMDB: read token is not configured');
+            LogService::error('TMDB read token is not configured');
             throw new RuntimeException(self::UNAVAILABLE, 503);
         }
+        $start = microtime(true);
         $curl = curl_init(self::BASE_URL . $path . '?' . http_build_query($params));
         curl_setopt_array($curl, [
             CURLOPT_RETURNTRANSFER => true,
@@ -67,17 +69,19 @@ class TmdbService
         $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
         $curlError = curl_error($curl);
         curl_close($curl);
+        $ms = (int) round((microtime(true) - $start) * 1000);
 
         if ($body === false) {
-            error_log("TMDB: request failed ($path): $curlError");
+            LogService::error("TMDB GET $path failed after {$ms}ms: $curlError");
             throw new RuntimeException(self::UNAVAILABLE, 503);
         }
+        LogService::info("TMDB GET $path $status {$ms}ms");
         if ($status === 404) {
             throw new RuntimeException('Movie not found on TMDB', 404);
         }
         $data = json_decode($body, true);
         if ($status !== 200 || !is_array($data)) {
-            error_log("TMDB: unexpected response ($path): HTTP $status");
+            LogService::error("TMDB GET $path unexpected response: HTTP $status");
             throw new RuntimeException(self::UNAVAILABLE, 503);
         }
         return $data;
