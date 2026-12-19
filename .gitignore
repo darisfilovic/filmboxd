@@ -5,3 +5,4 @@ backend/logs/*.log
 .DS_Store
 project-requirements.md
 notes.md
+audit-output/
