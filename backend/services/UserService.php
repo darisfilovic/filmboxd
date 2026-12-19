@@ -86,11 +86,9 @@ class UserService
     private function translateDbError(PDOException $e): Throwable
     {
         if (($e->errorInfo[1] ?? null) === 1062) {
-            $detail = $e->errorInfo[2] ?? '';
-            if (str_contains($detail, "key 'users.email'")) {
-                return new InvalidArgumentException('A user with this email already exists');
-            }
-            return new InvalidArgumentException('This username is already taken');
+            // One message for both unique columns, so a public registration
+            // does not say directly that an email address has an account.
+            return new InvalidArgumentException('Email or username is already in use');
         }
         return $e;
     }
