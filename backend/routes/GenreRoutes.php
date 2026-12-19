@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../services/GenreService.php';
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
-
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 Flight::register('genreService', 'GenreService');
 
 Flight::route('GET /genres', function () {
@@ -33,4 +33,4 @@ Flight::group('', function () {
         Flight::genreService()->restore($id);
         Flight::json(['message' => 'Genre restored']);
     });
-}, [new AuthMiddleware()]);
+}, [new AuthMiddleware(), new RoleMiddleware('admin')]);

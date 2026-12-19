@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../services/MovieGenreService.php';
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 Flight::register('movieGenreService', 'MovieGenreService');
 Flight::route('GET /movies/@id:[0-9]+/genres', function ($id) {
     Flight::json(Flight::movieGenreService()->getGenresByMovie($id));
@@ -28,4 +29,4 @@ Flight::group('', function () {
         Flight::movieGenreService()->delete($movieId, $genreId);
         Flight::json(['message' => 'Genre removed from movie']);
     });
-}, [new AuthMiddleware()]);
+}, [new AuthMiddleware(), new RoleMiddleware('admin')]);

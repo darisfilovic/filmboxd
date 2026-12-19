@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../services/MovieService.php';
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
-
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 Flight::register('movieService', 'MovieService');
 
 Flight::route('GET /movies', function () {
@@ -33,4 +33,4 @@ Flight::group('', function () {
         Flight::movieService()->restore($id);
         Flight::json(['message' => 'Movie restored']);
     });
-}, [new AuthMiddleware()]);
+}, [new AuthMiddleware(), new RoleMiddleware('admin')]);

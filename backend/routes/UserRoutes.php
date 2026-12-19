@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../services/UserService.php';
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 Flight::register('userService', 'UserService');
 Flight::group('', function () {
     Flight::route('GET /users', function () {
@@ -32,4 +33,4 @@ Flight::group('', function () {
         Flight::userService()->restore($id);
         Flight::json(['message' => 'User restored']);
     });
-}, [new AuthMiddleware()]);
+}, [new AuthMiddleware(), new RoleMiddleware('admin')]);

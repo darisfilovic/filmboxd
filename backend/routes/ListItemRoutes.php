@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../services/ListItemService.php';
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 Flight::register('listItemService', 'ListItemService');
 Flight::group('', function () {
     Flight::route('GET /list-items', function () {
@@ -27,8 +28,10 @@ Flight::group('', function () {
         Flight::json(['message' => 'List item deleted']);
     });
 
+    Flight::group('', function () {
     Flight::route('PATCH /list-items/@id:[0-9]+/restore', function ($id) {
         Flight::listItemService()->restore($id);
         Flight::json(['message' => 'List item restored']);
     });
+}, [new AuthMiddleware(), new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);

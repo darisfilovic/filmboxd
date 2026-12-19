@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../services/ReviewService.php';
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
-
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 Flight::register('reviewService', 'ReviewService');
 
 Flight::route('GET /movies/@id:[0-9]+/reviews', function ($id) {
@@ -36,8 +36,10 @@ Flight::group('', function () {
         Flight::json(['message' => 'Review deleted']);
     });
 
+    Flight::group('', function () {
     Flight::route('PATCH /reviews/@id:[0-9]+/restore', function ($id) {
         Flight::reviewService()->restore($id);
         Flight::json(['message' => 'Review restored']);
     });
+}, [new AuthMiddleware(), new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);
