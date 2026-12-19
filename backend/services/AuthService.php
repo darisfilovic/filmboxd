@@ -60,7 +60,18 @@ class AuthService
             throw new RuntimeException('Invalid or expired token', 401);
         }
 
-        return (array) $decoded->user;
+        // The token can outlive a change to the account: load the current row,
+        // so a deleted user is rejected and the role comes from the database.
+        $user = $this->userDao->getById((int) ($decoded->user->id ?? 0));
+        if ($user === null) {
+            throw new RuntimeException('Invalid or expired token', 401);
+        }
+
+        return [
+            'id' => (int) $user['id'],
+            'user_name' => $user['user_name'],
+            'role' => $user['role'],
+        ];
     }
 
     private function createToken(array $user): string
