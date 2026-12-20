@@ -36,9 +36,19 @@ main {
   border-bottom: 1px solid var(--fb-border);
 }
 
+/* Logo font: Archivo, wide (125%) and black (900), only the letters of "Filmboxd" (SIL Open Font License) */
+@font-face {
+  font-family: "Filmboxd Brand";
+  src: url("../assets/fonts/archivo-brand.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
 .fb-brand {
-  font-weight: 700;
-  font-size: 1.5rem;
+  font-family: "Filmboxd Brand", "Arial Black", sans-serif;
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
   color: #fff;
 }
 
