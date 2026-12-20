@@ -195,9 +195,20 @@
      committed. Claude tested every step itself in headless Chrome (a small script that drives
      Chrome over the DevTools protocol, no new library) and checked the database and logs,
      and removed the test data afterwards.
+  5. **Sample data and design (AI writes, I review).** After the frontend was connected I
+     asked Claude to fill the database and to make the design closer to a real film diary
+     site. Claude built `seed.sql` with 150 films through our own `/tmdb` endpoints (every
+     column filled), 8 users, 73 reviews and 10 lists, and rebuilt the database after a
+     backup. Then, round by round with my feedback: a wide heavy logo font and Instrument Sans
+     for the site (both stored in the project), user avatars, poster hover, a rating
+     histogram, the footer with the TMDB notice, a favourite toggle, "Welcome back" and recent
+     reviews on the home page, styled toast messages, Bootstrap dialogs instead of `confirm()`
+     and `prompt()`, and a phone check (390 px) with fixes. I checked every change in the
+     browser and committed it myself.
 - Claude did not run any git commands that change the repository. It asked before
   adding anything new: the new libraries are `firebase/php-jwt` and `toastr` (frontend
-  messages), which I approved.
+  messages), which I approved. The two fonts are files under the SIL Open Font License, not
+  libraries.
 - Main prompts (summarized, I wrote them in Bosnian):
   - "See project-requirements.md and make a plan for Milestone 4: order of work,
     edge cases, and what is graded."
@@ -247,6 +258,14 @@
   page is reloaded.
 - Soft delete and UNIQUE keys: instead of changing the schema, a new review or list item for a
   pair that was deleted before restores the old row.
+- Design: our own brand (no logos of other sites), fonts stored in `frontend/assets/fonts`
+  instead of loaded from Google, avatars made from the first letter and a colour computed from
+  the user name instead of an outside avatar service (I asked about `blobatar`; it is an npm/ESM
+  package and its no-install option sends user names to an outside server).
+- `GET /reviews` now also returns the author's `user_name`, so the home page can show who wrote
+  a review without the admin-only `GET /users`.
+- On phones the less important table columns (year, director, email, status, review text) are
+  hidden with Bootstrap classes, so the Edit and Delete buttons are always visible.
 
 ### Where the AI was wrong
 1. **Return type added too early.** While I was writing `login()` step by step, Claude
@@ -294,3 +313,16 @@
     With an expired token all three returned 401 and the user saw the same message three
     times. Claude found it in the final error tests and turned on
     `toastr.options.preventDuplicates`.
+12. **Toast icons that did not go away.** To restyle toastr, Claude first set
+    `background-image: none` on `#toast-container > div`. The old icons stayed. Toastr sets
+    the icons on `#toast-container > .toast-success` (and the other types) with `!important`, a
+    more specific selector, so Claude's rule lost. It was visible only in the screenshot, not in
+    any test. The fix uses the same selectors as toastr.
+13. **The browser showed old views.** Three times I saw an old version of a page (the static
+    movie page, the old admin page with placeholder posters).
+    spapp loads views with an AJAX GET that the browser caches. Claude only told me to reload
+    with the cache disabled; the real fix came late: `$.ajaxSetup({ cache: false })` in `app.js`.
+14. **Admin buttons cut off on phones.** Claude's desktop tests passed, but the phone check
+    (Chrome device emulation, 390 px) showed that the Actions column with Edit and Delete was
+    outside the screen in all admin tables. The less important columns are now hidden on small
+    screens.

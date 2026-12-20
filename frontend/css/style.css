@@ -486,3 +486,12 @@ a:focus-visible > .fb-poster {
   border-radius: 8px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
+
+/* ========== Phones ========== */
+@media (max-width: 575.98px) {
+  /* profile: the review and list counts go under the name instead of squeezing it */
+  .fb-profile-stats {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

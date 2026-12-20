@@ -55,8 +55,8 @@ New accounts created with registration are always members.
 Other members with sample data (password `member123`): amina, lejla, tarik, emina, kenan
 (`<name>@filmboxd.com`).
 
-The sample data (`database/seed.sql`) contains 44 movies with posters, backdrops, taglines and
-descriptions from TMDB, 16 genres, 58 reviews, 10 lists (one private) and 4 favourites per user.
+The sample data (`database/seed.sql`) contains 150 movies with posters, backdrops, taglines and
+descriptions from TMDB, 16 genres, 73 reviews, 10 lists (one private) and 4 favourites per user.
 
 ## Frontend
 
@@ -67,14 +67,17 @@ the JWT with every request.
 
 | View | Who | What it does |
 |---|---|---|
-| Home | everyone | the 6 newest movies |
+| Home | everyone | the 6 newest movies; for members also "Welcome back" and the newest reviews |
 | Films | everyone | all movies, search by title, filter by genre (also from the navbar search) |
-| Movie | everyone | details, genres, reviews and average rating; members write, edit and delete their review, add the movie to favourites or to one of their lists |
+| Movie | everyone | details, genres, reviews, average rating and rating histogram; members write, edit and delete their review, add or remove the movie from favourites and add it to one of their lists |
 | Sign in / Create account | guests | login and registration |
 | Lists | members | own lists and public lists of others, create and delete lists |
 | List | members | movies in a list; the owner renames it, changes visibility and removes movies |
 | Profile | members | favourite movies (remove), own reviews, number of reviews and lists |
 | Admin | admin | movies (add with TMDB search, edit, genres, delete, restore), genres, users (role, delete, restore), reviews (delete, restore) |
+
+The layout is responsive (Bootstrap grid, collapsing navbar) and was checked at phone width
+(390 px); on small screens the admin tables hide the less important columns.
 
 Errors: `401` logs the user out and opens the login view, `403` shows "You do not have permission",
 `400` shows the message from the API, and an unreachable server shows "Cannot reach the server".

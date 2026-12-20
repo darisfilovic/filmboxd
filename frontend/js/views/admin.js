@@ -96,8 +96,8 @@ const AdminView = {
                 }));
             row.append($("<td>").append(poster))
                 .append($("<td>").text(movie.title))
-                .append($("<td>").text(movie.release_year || ""))
-                .append($("<td>").text(movie.director || ""))
+                .append($("<td>").addClass("d-none d-sm-table-cell").text(movie.release_year || ""))
+                .append($("<td>").addClass("d-none d-md-table-cell").text(movie.director || ""))
                 .append(actions);
             rows.append(row);
         });
@@ -337,9 +337,9 @@ const AdminView = {
 
             row.append($("<td>").append($("<span>").addClass("d-inline-flex align-items-center gap-2")
                     .append(Avatar.create(user.user_name, "sm")).append($("<span>").text(user.user_name))))
-                .append($("<td>").text(user.email))
+                .append($("<td>").addClass("d-none d-md-table-cell").text(user.email))
                 .append(roleCell)
-                .append($("<td>").text(user.status))
+                .append($("<td>").addClass("d-none d-sm-table-cell").text(user.status))
                 .append(actions);
             rows.append(row);
         });
@@ -369,8 +369,8 @@ const AdminView = {
                     }));
                 row.append($("<td>").text(movie ? movie.title : "Unknown film"))
                     .append($("<td>").text(user ? user.user_name : "Unknown user"))
-                    .append($("<td>").append($("<span>").addClass("fb-stars").text("★".repeat(rating) + "☆".repeat(5 - rating))))
-                    .append($("<td>").attr("title", comment).text(comment.length > 80 ? comment.slice(0, 80) + "…" : comment))
+                    .append($("<td>").addClass("d-none d-sm-table-cell").append($("<span>").addClass("fb-stars").text("★".repeat(rating) + "☆".repeat(5 - rating))))
+                    .append($("<td>").addClass("d-none d-md-table-cell").attr("title", comment).text(comment.length > 80 ? comment.slice(0, 80) + "…" : comment))
                     .append(actions);
                 rows.append(row);
             });
