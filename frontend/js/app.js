@@ -18,5 +18,12 @@ $(document).ready(function () {
     }
   });
   Nav.init();
+
+  app.route({
+    view: "films",
+    onReady: function () {
+      FilmsView.init();
+    }
+  });
   app.run();
 });
