@@ -15,4 +15,11 @@ class FavouriteDao extends BaseDao
         $stmt->execute(['user_id' => $userId]);
         return $stmt->fetchAll();
     }
+
+    // Locks the user's row until the transaction ends (used by FavouriteService::create).
+    public function lockUser(int $userId): void
+    {
+        $stmt = $this->connection->prepare("SELECT id FROM users WHERE id = :id FOR UPDATE");
+        $stmt->execute(['id' => $userId]);
+    }
 }
