@@ -77,13 +77,12 @@ const AdminView = {
                     AdminView.openMovieModal(movie);
                 }))
                 .append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
-                    if (!confirm("Delete \"" + movie.title + "\"?")) {
-                        return;
-                    }
-                    MovieService.delete(movie.id, function () {
-                        toastr.success("Film deleted");
-                        AdminView.markDeleted(row, function (done) {
-                            MovieService.restore(movie.id, done);
+                    ConfirmDialog.show("Delete \"" + movie.title + "\"?", "The film will be hidden everywhere. You can restore it until you leave this page.", "Delete film", function () {
+                        MovieService.delete(movie.id, function () {
+                            toastr.success("Film deleted");
+                            AdminView.markDeleted(row, function (done) {
+                                MovieService.restore(movie.id, done);
+                            });
                         });
                     });
                 }));
@@ -254,13 +253,12 @@ const AdminView = {
                         });
                     }))
                     .append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
-                        if (!confirm("Delete genre \"" + genre.name + "\"?")) {
-                            return;
-                        }
-                        GenreService.delete(genre.id, function () {
-                            toastr.success("Genre deleted");
-                            AdminView.markDeleted(row, function (done) {
-                                GenreService.restore(genre.id, done);
+                        ConfirmDialog.show("Delete genre \"" + genre.name + "\"?", "The genre will be hidden. You can restore it until you leave this page.", "Delete genre", function () {
+                            GenreService.delete(genre.id, function () {
+                                toastr.success("Genre deleted");
+                                AdminView.markDeleted(row, function (done) {
+                                    GenreService.restore(genre.id, done);
+                                });
                             });
                         });
                     }));
@@ -308,14 +306,13 @@ const AdminView = {
                 });
                 roleCell.append(select);
                 actions.append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
-                    if (!confirm("Delete user \"" + user.user_name + "\"?")) {
-                        return;
-                    }
-                    UserService.delete(user.id, function () {
-                        toastr.success("User deleted");
-                        row.children().eq(3).text("deleted");
-                        AdminView.markDeleted(row, function (done) {
-                            UserService.restore(user.id, done);
+                    ConfirmDialog.show("Delete user \"" + user.user_name + "\"?", "The user will not be able to log in. You can restore the account until you leave this page.", "Delete user", function () {
+                        UserService.delete(user.id, function () {
+                            toastr.success("User deleted");
+                            row.children().eq(3).text("deleted");
+                            AdminView.markDeleted(row, function (done) {
+                                UserService.restore(user.id, done);
+                            });
                         });
                     });
                 }));
@@ -344,13 +341,12 @@ const AdminView = {
                 const row = $("<tr>");
                 const actions = $("<td>").addClass("text-end fb-actions")
                     .append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
-                        if (!confirm("Delete this review?")) {
-                            return;
-                        }
-                        ReviewService.delete(review.id, function () {
-                            toastr.success("Review deleted");
-                            AdminView.markDeleted(row, function (done) {
-                                ReviewService.restore(review.id, done);
+                        ConfirmDialog.show("Delete this review?", "The review will be hidden. You can restore it until you leave this page.", "Delete review", function () {
+                            ReviewService.delete(review.id, function () {
+                                toastr.success("Review deleted");
+                                AdminView.markDeleted(row, function (done) {
+                                    ReviewService.restore(review.id, done);
+                                });
                             });
                         });
                     }));

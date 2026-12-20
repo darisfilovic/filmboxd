@@ -108,12 +108,11 @@ const ListsView = {
     },
 
     remove: function (id) {
-        if (!confirm("Delete this list?")) {
-            return;
-        }
-        ListService.delete(id, function () {
-            toastr.success("List deleted");
-            ListsView.load();
+        ConfirmDialog.show("Delete this list?", "The list and all films in it will be removed. This cannot be undone.", "Delete list", function () {
+            ListService.delete(id, function () {
+                toastr.success("List deleted");
+                ListsView.load();
+            });
         });
     }
 };

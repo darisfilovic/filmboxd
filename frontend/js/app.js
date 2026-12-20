@@ -7,6 +7,8 @@ $(document).ready(function () {
   // Without this the browser can keep showing an old copy of a view (views are loaded with AJAX GET).
   $.ajaxSetup({ cache: false });
 
+  ConfirmDialog.init();
+
   const app = $.spapp({
     defaultView: "home",
     templateDir: "./views/"

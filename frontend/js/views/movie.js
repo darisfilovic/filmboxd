@@ -150,12 +150,11 @@ const MovieView = {
     },
 
     deleteReview: function (id) {
-        if (!confirm("Delete this review?")) {
-            return;
-        }
-        ReviewService.delete(id, function () {
-            toastr.success("Review deleted");
-            MovieView.loadReviews();
+        ConfirmDialog.show("Delete this review?", "Your rating and review of this film will be removed.", "Delete review", function () {
+            ReviewService.delete(id, function () {
+                toastr.success("Review deleted");
+                MovieView.loadReviews();
+            });
         });
     },
 

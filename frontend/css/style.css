@@ -474,3 +474,15 @@ a:focus-visible > .fb-poster {
   background-color: var(--fb-muted);
   opacity: 0.4;
 }
+
+/* ========== Confirmation dialog ========== */
+.fb-confirm-dialog {
+  max-width: 420px;
+}
+
+.fb-confirm-dialog .modal-content {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}

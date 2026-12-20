@@ -104,12 +104,11 @@ const ListView = {
     },
 
     removeItem: function (itemId) {
-        if (!confirm("Remove this film from the list?")) {
-            return;
-        }
-        ListItemService.delete(itemId, function () {
-            toastr.success("Film removed from the list");
-            ListView.loadMovies();
+        ConfirmDialog.show("Remove this film?", "The film will be removed from this list.", "Remove", function () {
+            ListItemService.delete(itemId, function () {
+                toastr.success("Film removed from the list");
+                ListView.loadMovies();
+            });
         });
     }
 };
