@@ -55,8 +55,8 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
   is on, because a view may send several requests that fail at the same time.
 - Data from the API is never inserted as HTML. Build elements with jQuery and set text with
   .text() and attributes with .attr() (protection against XSS).
-- Ids are passed between views in sessionStorage (selectedMovieId, selectedListId, filmsSearch),
-  not in the URL.
+- Ids are passed between views in sessionStorage (selectedMovieId, selectedListId, filmsSearch,
+  filmsSort), not in the URL. The receiving view reads the key and removes it.
 - Navbar items use the classes guest-only, auth-only and admin-only; Nav.update() shows or hides
   them and is called after login, logout and in views whose HTML uses these classes.
 - spapp keeps all loaded views in one page, so element ids must be unique across all views:

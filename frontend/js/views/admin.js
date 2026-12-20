@@ -157,9 +157,28 @@ const AdminView = {
             if (results.length === 0) {
                 list.append($("<div>").addClass("list-group-item text-secondary").text("No films found"));
             }
+            const inCatalog = {};
+            Object.values(AdminView.moviesById).forEach(function (movie) {
+                if (movie.tmdb_id) {
+                    inCatalog[movie.tmdb_id] = true;
+                }
+            });
             results.slice(0, 8).forEach(function (result) {
-                const item = $("<button>").attr("type", "button").addClass("list-group-item list-group-item-action")
-                    .text(result.title + (result.release_year ? " (" + result.release_year + ")" : ""));
+                const thumb = result.poster_url
+                    ? $("<img>").addClass("fb-thumb").attr("src", result.poster_url).attr("alt", "").attr("loading", "lazy")
+                    : $("<div>").addClass("fb-thumb bg-body-secondary");
+                const title = $("<div>").addClass("text-white fw-semibold").text(result.title)
+                    .append($("<span>").addClass("text-secondary fw-normal ms-2").text(result.release_year || ""));
+                if (inCatalog[result.tmdb_id]) {
+                    title.append($("<span>").addClass("badge fb-badge ms-2").text("Already in Filmboxd"));
+                }
+                const description = String(result.description || "");
+                const text = $("<div>").addClass("flex-grow-1 min-w-0")
+                    .append(title)
+                    .append($("<div>").addClass("small text-secondary fb-tmdb-description").text(description));
+                const item = $("<button>").attr("type", "button")
+                    .addClass("list-group-item list-group-item-action d-flex gap-3 align-items-center text-start")
+                    .append(thumb).append(text);
                 item.on("click", function () {
                     TmdbService.getMovie(result.tmdb_id, function (details) {
                         AdminView.fillMovieForm(details);

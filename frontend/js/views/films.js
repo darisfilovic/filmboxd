@@ -6,6 +6,11 @@ const FilmsView = {
         FilmsView.genreMovieIds = null;
         $("#filmsSearch").val(sessionStorage.getItem("filmsSearch") || "");
         sessionStorage.removeItem("filmsSearch");
+        // The home page can open Films with a sort order or a genre already chosen.
+        if (sessionStorage.getItem("filmsSort")) {
+            $("#filmsSort").val(sessionStorage.getItem("filmsSort"));
+            sessionStorage.removeItem("filmsSort");
+        }
         FilmsView.loadGenres();
         FilmsView.loadMovies();
         $("#filmsSearch").off("input").on("input", FilmsView.render);
@@ -20,6 +25,7 @@ const FilmsView = {
             genres.forEach(function (genre) {
                 select.append($("<option>").val(genre.id).text(genre.name));
             });
+            select.val("");
         });
     },
 

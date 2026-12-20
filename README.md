@@ -3,6 +3,8 @@
 Single-page web application for tracking, rating and reviewing movies, with custom user lists.
 University project for IT 2001 Web Programming.
 
+![Filmboxd home page](docs/screenshots/home.jpg)
+
 ## Tech stack
 - Frontend: HTML, CSS, JavaScript, jQuery, Bootstrap 5 (SPA)
 - Backend: PHP 8.3, FlightPHP (REST API), PDO, JWT authentication (firebase/php-jwt)
@@ -65,16 +67,29 @@ The frontend is a single-page application (spapp router): every view is an HTML 
 services in `frontend/js/services/` and one REST client (`frontend/js/rest-client.js`), which sends
 the JWT with every request.
 
+### Screenshots
+
+| | |
+|---|---|
+| ![Home page for a member: recently added films, popular lists and recent reviews](docs/screenshots/home-member.jpg) | ![Movie page with backdrop, poster, rating histogram, favourite and list buttons](docs/screenshots/movie.jpg) |
+| **Home (member):** recently added films, popular lists, recent reviews | **Movie:** details, ratings histogram, favourites, add to a list |
+| ![Lists page with the member's lists and public lists of others](docs/screenshots/lists.jpg) | ![Profile with avatar, favourite films, lists and reviews](docs/screenshots/profile.jpg) |
+| **Lists:** own lists and public lists of other members | **Profile:** favourite films, lists and reviews |
+| ![Admin panel with the films table](docs/screenshots/admin.jpg) | ![Admin adding a film with TMDB search results](docs/screenshots/admin-tmdb.jpg) |
+| **Admin:** manage films, genres, users and reviews | **Admin + TMDB:** search TMDB and fill in a new film |
+
+### Views
+
 | View | Who | What it does |
 |---|---|---|
-| Home | everyone | the 6 newest movies; for members also "Welcome back", popular lists and the newest reviews |
+| Home | everyone | the 6 newest movies, new releases and classics; guests also see a sign-up box; members see "Welcome back", popular lists and the newest reviews |
 | Films | everyone | all movies, search by title, filter by genre (also from the navbar search) |
 | Movie | everyone | details, genres, reviews, average rating and rating histogram; members write, edit and delete their review, add or remove the movie from favourites and add it to one of their lists |
 | Sign in / Create account | guests | login and registration |
 | Lists | members | own lists and public lists of others, create and delete lists |
 | List | members | movies in a list; the owner renames it, changes visibility and removes movies |
 | Profile | members | favourite movies (remove), own lists, own reviews, number of reviews and lists |
-| Admin | admin | movies (add with TMDB search, edit, genres, delete, restore), genres, users (role, delete, restore), reviews (delete, restore) |
+| Admin | admin | movies (add with TMDB search that shows posters and marks films already in the catalog, edit, genres, delete, restore), genres, users (role, delete, restore), reviews (delete, restore) |
 
 The layout is responsive (Bootstrap grid, collapsing navbar) and was checked at phone width
 (390 px); on small screens the admin tables hide the less important columns.

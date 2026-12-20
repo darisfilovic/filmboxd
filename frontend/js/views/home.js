@@ -4,31 +4,57 @@ const HomeView = {
         if (Auth.isLoggedIn()) {
             $("#homeUserName").text(Auth.getUser().user_name);
         }
+        // The "See all" links open Films already sorted the right way.
+        $("#homeNewLink").off("click").on("click", function () {
+            sessionStorage.setItem("filmsSort", "year-desc");
+        });
+        $("#homeClassicsLink").off("click").on("click", function () {
+            sessionStorage.setItem("filmsSort", "year-asc");
+        });
         MovieService.getAll(function (movies) {
             const latest = movies.slice().sort(function (a, b) {
                 return Number(b.id) - Number(a.id);
             }).slice(0, 6);
-
-            const grid = $("#homeMovies").empty();
-            latest.forEach(function (movie) {
-                let poster;
-                if (movie.poster_url) {
-                    poster = $("<img>").addClass("fb-poster").attr("src", movie.poster_url).attr("alt", movie.title);
-                } else {
-                    poster = $("<div>").addClass("fb-poster d-flex align-items-center justify-content-center text-center text-secondary bg-body-secondary p-2 small").text(movie.title);
-                }
-                const title = movie.release_year ? movie.title + " (" + movie.release_year + ")" : movie.title;
-                const link = $("<a>").addClass("text-decoration-none").attr("href", "#movie").attr("title", title).append(poster);
-                link.on("click", function () {
-                    sessionStorage.setItem("selectedMovieId", movie.id);
-                });
-                grid.append($("<div>").addClass("col").append(link));
-            });
+            HomeView.renderPosters($("#homeMovies"), latest);
             $("#homeEmpty").toggleClass("d-none", latest.length > 0);
+
+            // Both rows come from the same GET /movies response, no extra request.
+            const newest = movies.filter(function (movie) {
+                return Number(movie.release_year) >= 2020;
+            }).sort(function (a, b) {
+                return Number(b.release_year) - Number(a.release_year);
+            }).slice(0, 6);
+            HomeView.renderPosters($("#homeNew"), newest);
+            const classics = movies.filter(function (movie) {
+                return Number(movie.release_year) > 0 && Number(movie.release_year) < 1980;
+            }).sort(function (a, b) {
+                return Number(a.release_year) - Number(b.release_year);
+            }).slice(0, 6);
+            HomeView.renderPosters($("#homeClassics"), classics);
+
             if (Auth.isLoggedIn()) {
                 HomeView.loadLists(movies);
                 HomeView.loadReviews(movies);
             }
+        });
+    },
+
+    // A row of posters that open the movie page.
+    renderPosters: function (grid, movies) {
+        grid.empty();
+        movies.forEach(function (movie) {
+            let poster;
+            if (movie.poster_url) {
+                poster = $("<img>").addClass("fb-poster").attr("src", movie.poster_url).attr("alt", movie.title).attr("loading", "lazy");
+            } else {
+                poster = $("<div>").addClass("fb-poster d-flex align-items-center justify-content-center text-center text-secondary bg-body-secondary p-2 small").text(movie.title);
+            }
+            const title = movie.release_year ? movie.title + " (" + movie.release_year + ")" : movie.title;
+            const link = $("<a>").addClass("text-decoration-none").attr("href", "#movie").attr("title", title).append(poster);
+            link.on("click", function () {
+                sessionStorage.setItem("selectedMovieId", movie.id);
+            });
+            grid.append($("<div>").addClass("col").append(link));
         });
     },
 
