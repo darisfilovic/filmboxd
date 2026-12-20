@@ -12,6 +12,19 @@ class ReviewDao extends BaseDao
             'comment'
         ]);
     }
+    // Active reviews with the author's user name (needed by the home page and the admin panel).
+    public function getAll(): array
+    {
+        $stmt = $this->connection->prepare(
+            "SELECT r.*, u.user_name FROM reviews r
+             JOIN users u ON u.id = r.user_id
+             WHERE r.status = 'active'
+             ORDER BY r.created_at DESC"
+        );
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function getByMovieId(int $movieId): array
     {
         $stmt = $this->connection->prepare(

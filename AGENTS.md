@@ -32,7 +32,14 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
   and guests). This is only for convenience: the backend always checks the role again.
 - Libraries: jQuery, Bootstrap 5, spapp (router) and toastr (messages), loaded from a CDN with
   Subresource Integrity hashes. Use toastr for every message to the user, never alert().
-- Script order in index.html: libraries, constants.js, auth.js, nav.js, rest-client.js,
+  Toasts are styled in style.css to match the site (bottom right, coloured left border).
+- Fonts are stored in frontend/assets/fonts (no Google Fonts requests): Instrument Sans for the
+  whole site and Archivo (wide, black) only for the Filmboxd logo. Both use the SIL Open Font License.
+- app.js turns off the AJAX cache ($.ajaxSetup({ cache: false })), so the browser never shows an
+  old copy of a view after a change.
+- Use confirm() only before deleting something that cannot be undone with one click
+  (removing a favourite needs no confirmation).
+- Script order in index.html: libraries, constants.js, auth.js, avatar.js, nav.js, rest-client.js,
   services, views, app.js last.
 - Every view has a controller in frontend/js/views/<view>.js: one object (for example
   MovieView) with an init() method. app.js registers each view with app.route() and calls
@@ -56,6 +63,8 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
   sends members to #films.
 - No placeholder images from external services. A movie without a poster shows a Bootstrap box
   with the title; a movie without a backdrop shows a gradient (.fb-backdrop-empty).
+- User avatars come from Avatar.create(name, "sm" | "lg") in avatar.js: the first letter on a colour
+  computed from the user name (no images and no outside service).
 - JavaScript uses const and let (never var) and strict comparison (===).
 
 ## Backend rules

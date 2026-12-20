@@ -1,6 +1,7 @@
 const MovieView = {
     movieId: null,
     myReview: null,
+    favouriteId: null,
 
     init: function () {
         MovieView.movieId = Number(sessionStorage.getItem("selectedMovieId"));
@@ -14,12 +15,13 @@ const MovieView = {
         MovieView.loadReviews();
         if (Auth.isLoggedIn()) {
             MovieView.loadMyLists();
+            MovieView.loadFavourite();
         }
         $("#reviewForm").off("submit").on("submit", MovieView.saveReview);
         $("#reviewDeleteButton").off("click").on("click", function () {
             MovieView.deleteReview(MovieView.myReview.id);
         });
-        $("#favouriteButton").off("click").on("click", MovieView.addFavourite);
+        $("#favouriteButton").off("click").on("click", MovieView.toggleFavourite);
         $("#addToListButton").off("click").on("click", MovieView.addToList);
     },
 
@@ -67,21 +69,25 @@ const MovieView = {
                     MovieView.myReview = review;
                 }
 
-                const author = $("<strong>").addClass("text-white").text(review.user_name || "User #" + review.user_id);
-                const stars = $("<span>").addClass("fb-stars ms-1").text(MovieView.stars(Number(review.rating)));
-                const header = $("<div>").addClass("d-flex justify-content-between")
-                    .append($("<span>").text("Review by ").append(author).append(stars))
+                const name = review.user_name || "User #" + review.user_id;
+                const author = $("<strong>").addClass("text-white").text(name);
+                const stars = $("<span>").addClass("fb-stars ms-2").text(MovieView.stars(Number(review.rating)));
+                const header = $("<div>").addClass("d-flex justify-content-between align-items-center")
+                    .append($("<span>").addClass("small text-secondary").text("Review by ").append(author).append(stars))
                     .append($("<small>").addClass("text-secondary").text(String(review.created_at).slice(0, 10)));
-                const item = $("<div>").addClass("fb-review")
+                const body = $("<div>").addClass("flex-grow-1")
                     .append(header)
-                    .append($("<p>").addClass("mb-0").text(review.comment || ""));
+                    .append($("<p>").addClass("mb-0 mt-1").text(review.comment || ""));
+                const item = $("<div>").addClass("fb-review d-flex gap-3")
+                    .append(Avatar.create(name, "sm"))
+                    .append(body);
 
                 if (isMine || Auth.isAdmin()) {
                     const deleteButton = $("<button>").attr("type", "button").addClass("btn btn-sm btn-outline-danger mt-2").text("Delete");
                     deleteButton.on("click", function () {
                         MovieView.deleteReview(review.id);
                     });
-                    item.append(deleteButton);
+                    body.append(deleteButton);
                 }
                 box.append(item);
             });
@@ -91,7 +97,24 @@ const MovieView = {
             $("#movieAverageStars").text(count > 0 ? MovieView.stars(Math.round(total / count)) : "");
             $("#movieReviewCount").text("from " + count + (count === 1 ? " review" : " reviews"));
             $("#movieNoReviews").toggleClass("d-none", count > 0);
+            MovieView.renderHistogram(reviews);
             MovieView.fillReviewForm();
+        });
+    },
+
+    // Five bars (1 to 5 stars); the tallest bar is the most common rating.
+    renderHistogram: function (reviews) {
+        const counts = [0, 0, 0, 0, 0];
+        reviews.forEach(function (review) {
+            counts[Number(review.rating) - 1]++;
+        });
+        const max = Math.max.apply(null, counts);
+        const box = $("#movieHistogram").empty();
+        counts.forEach(function (count, index) {
+            const percent = max > 0 ? Math.round(count / max * 100) : 0;
+            const label = count + (count === 1 ? " rating" : " ratings") + " of " + (index + 1) + (index === 0 ? " star" : " stars");
+            box.append($("<div>").addClass("fb-histogram-bar").css("height", Math.max(percent, 3) + "%")
+                .attr("title", label).attr("aria-label", label));
         });
     },
 
@@ -136,9 +159,37 @@ const MovieView = {
         });
     },
 
-    addFavourite: function () {
+    // Finds out whether this movie is already one of the user's favourites.
+    loadFavourite: function () {
+        MovieView.favouriteId = null;
+        MovieView.renderFavouriteButton();
+        FavouriteService.getByUser(Auth.getUser().id, function (favourites) {
+            const favourite = favourites.find(function (item) {
+                return Number(item.movie_id) === MovieView.movieId;
+            });
+            MovieView.favouriteId = favourite ? favourite.id : null;
+            MovieView.renderFavouriteButton();
+        });
+    },
+
+    renderFavouriteButton: function () {
+        const isFavourite = MovieView.favouriteId !== null;
+        $("#favouriteButton").toggleClass("is-favourite", isFavourite)
+            .attr("aria-pressed", String(isFavourite))
+            .text(isFavourite ? "\u2665 In your favourites" : "\u2661 Add to favourites");
+    },
+
+    toggleFavourite: function () {
+        if (MovieView.favouriteId !== null) {
+            FavouriteService.delete(MovieView.favouriteId, function () {
+                toastr.success("Removed from favourites");
+                MovieView.loadFavourite();
+            });
+            return;
+        }
         FavouriteService.create({ movie_id: MovieView.movieId }, function () {
             toastr.success("Added to favourites");
+            MovieView.loadFavourite();
         });
     },
 

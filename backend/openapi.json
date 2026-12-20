@@ -2954,6 +2954,10 @@
             "type": "string",
             "nullable": true
           },
+          "user_name": {
+            "type": "string",
+            "description": "The author's user name. Returned by GET /reviews and GET /movies/{id}/reviews."
+          },
           "created_at": {
             "type": "string"
           },

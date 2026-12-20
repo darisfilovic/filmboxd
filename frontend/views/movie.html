@@ -15,8 +15,7 @@
 
     <div class="col-md-3">
       <div class="auth-only d-none mb-4">
-        <button type="button" id="favouriteButton" class="btn btn-outline-secondary w-100 mb-3">Add to
-          favourites</button>
+        <button type="button" id="favouriteButton" class="btn fb-favourite-button w-100 mb-3">&#9829; Add to favourites</button>
         <label for="movieListSelect" class="form-label small">Add to a list</label>
         <div class="input-group input-group-sm">
           <select id="movieListSelect" class="form-select"></select>
@@ -31,6 +30,11 @@
         <span id="movieAverageStars" class="fb-stars"></span>
       </div>
       <small id="movieReviewCount" class="text-secondary"></small>
+      <div id="movieHistogram" class="fb-histogram mt-3" aria-label="Rating distribution"></div>
+      <div class="d-flex justify-content-between fb-histogram-labels">
+        <span class="fb-stars">&#9733;</span>
+        <span class="fb-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+      </div>
     </div>
   </div>
 

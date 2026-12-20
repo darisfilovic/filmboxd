@@ -1,6 +1,11 @@
 $(document).ready(function () {
   // Several requests can fail at once (e.g. 401 on a page that loads 3 things); show each message only once.
   toastr.options.preventDuplicates = true;
+  toastr.options.positionClass = "toast-bottom-right";
+  toastr.options.timeOut = 3500;
+
+  // Without this the browser can keep showing an old copy of a view (views are loaded with AJAX GET).
+  $.ajaxSetup({ cache: false });
 
   const app = $.spapp({
     defaultView: "home",

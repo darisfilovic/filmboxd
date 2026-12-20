@@ -5,7 +5,7 @@ const ProfileView = {
             return;
         }
         const user = Auth.getUser();
-        $("#profileAvatar").text(user.user_name.charAt(0).toUpperCase());
+        $("#profileAvatar").replaceWith(Avatar.create(user.user_name, "lg").attr("id", "profileAvatar"));
         $("#profileName").text(user.user_name);
         const since = new Date(String(user.created_at).replace(" ", "T"));
         $("#profileSince").text("Member since " + since.toLocaleDateString("en-US", { month: "long", year: "numeric" }));
@@ -61,9 +61,6 @@ const ProfileView = {
     },
 
     removeFavourite: function (id, user, moviesById) {
-        if (!confirm("Remove this film from your favourites?")) {
-            return;
-        }
         FavouriteService.delete(id, function () {
             toastr.success("Removed from favourites");
             ProfileView.loadFavourites(user, moviesById);

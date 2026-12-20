@@ -1,6 +1,9 @@
 const HomeView = {
     init: function () {
         Nav.update();
+        if (Auth.isLoggedIn()) {
+            $("#homeUserName").text(Auth.getUser().user_name);
+        }
         MovieService.getAll(function (movies) {
             const latest = movies.slice().sort(function (a, b) {
                 return Number(b.id) - Number(a.id);
@@ -22,6 +25,51 @@ const HomeView = {
                 grid.append($("<div>").addClass("col").append(link));
             });
             $("#homeEmpty").toggleClass("d-none", latest.length > 0);
+            if (Auth.isLoggedIn()) {
+                HomeView.loadReviews(movies);
+            }
+        });
+    },
+
+    // The 4 newest reviews, with the film poster, the author's avatar and the rating.
+    loadReviews: function (movies) {
+        const moviesById = {};
+        movies.forEach(function (movie) {
+            moviesById[movie.id] = movie;
+        });
+        ReviewService.getAll(function (reviews) {
+            const latest = reviews.slice().sort(function (a, b) {
+                return String(b.created_at).localeCompare(String(a.created_at));
+            }).slice(0, 4);
+            const box = $("#homeReviews").empty();
+            latest.forEach(function (review) {
+                const movie = moviesById[review.movie_id];
+                if (!movie) {
+                    return;
+                }
+                const rating = Number(review.rating);
+                const poster = movie.poster_url
+                    ? $("<img>").addClass("fb-poster").attr("src", movie.poster_url).attr("alt", movie.title)
+                    : $("<div>").addClass("fb-poster bg-body-secondary");
+                const link = $("<a>").addClass("fb-review-poster").attr("href", "#movie").attr("title", movie.title).append(poster);
+                const titleLink = $("<a>").addClass("text-white fw-bold text-decoration-none").attr("href", "#movie").text(movie.title);
+                [link, titleLink].forEach(function (element) {
+                    element.on("click", function () {
+                        sessionStorage.setItem("selectedMovieId", movie.id);
+                    });
+                });
+                const name = review.user_name || "User #" + review.user_id;
+                const header = $("<div>").addClass("d-flex align-items-center gap-2 small text-secondary")
+                    .append(Avatar.create(name, "sm"))
+                    .append($("<span>").text(name))
+                    .append($("<span>").addClass("fb-stars").text("\u2605".repeat(rating) + "\u2606".repeat(5 - rating)));
+                const body = $("<div>").addClass("flex-grow-1")
+                    .append(titleLink)
+                    .append($("<small>").addClass("text-secondary ms-2").text(movie.release_year || ""))
+                    .append(header.addClass("mt-1"))
+                    .append($("<p>").addClass("mb-0 mt-2").text(review.comment || ""));
+                box.append($("<div>").addClass("fb-review d-flex gap-3").append(link).append(body));
+            });
         });
     }
 };

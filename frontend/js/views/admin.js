@@ -321,7 +321,8 @@ const AdminView = {
                 }));
             }
 
-            row.append($("<td>").text(user.user_name))
+            row.append($("<td>").append($("<span>").addClass("d-inline-flex align-items-center gap-2")
+                    .append(Avatar.create(user.user_name, "sm")).append($("<span>").text(user.user_name))))
                 .append($("<td>").text(user.email))
                 .append(roleCell)
                 .append($("<td>").text(user.status))

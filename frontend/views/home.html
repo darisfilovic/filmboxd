@@ -1,14 +1,23 @@
       <div class="fb-hero">
         <div class="fb-hero-image"></div>
         <div class="container text-center fb-hero-content">
-          <h1 class="fb-hero-title">
-            Rate the films you've seen.<br>
-            Build lists of the ones you love.<br>
-            Find what to watch next.
-          </h1>
-          <a href="#register" class="btn btn-fb btn-lg mt-4 px-4 guest-only">Create a free account</a>
-          <a href="#films" class="btn btn-fb btn-lg mt-4 px-4 auth-only d-none">Browse films</a>
-          <p class="text-secondary mt-3 mb-0">A film diary for you and your friends.</p>
+          <div class="guest-only">
+            <h1 class="fb-hero-title">
+              Rate the films you've seen.<br>
+              Build lists of the ones you love.<br>
+              Find what to watch next.
+            </h1>
+            <a href="#register" class="btn btn-fb btn-lg mt-4 px-4">Create a free account</a>
+            <p class="text-secondary mt-3 mb-0">A film diary for you and your friends.</p>
+          </div>
+          <div class="auth-only d-none">
+            <h1 class="fb-hero-title">Welcome back, <span id="homeUserName"></span>.</h1>
+            <p class="fb-hero-subtitle mt-3 mb-0">Here is what's new on Filmboxd. Rate what you've seen and keep your lists growing.</p>
+            <div class="d-flex justify-content-center gap-2 mt-4">
+              <a href="#films" class="btn btn-fb px-4">Browse films</a>
+              <a href="#lists" class="btn btn-outline-light px-4">Your lists</a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -16,4 +25,9 @@
         <h2 class="fb-section-title d-flex justify-content-between">Recently added <a href="#films" class="fb-section-link">See all</a></h2>
         <div id="homeMovies" class="row row-cols-3 row-cols-md-6 g-2"></div>
         <p id="homeEmpty" class="text-secondary d-none">No films yet.</p>
+
+        <div class="auth-only d-none mt-5">
+          <h2 class="fb-section-title">Recent reviews from members</h2>
+          <div id="homeReviews"></div>
+        </div>
       </div>
