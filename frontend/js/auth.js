@@ -16,10 +16,12 @@ const Auth = {
     save: function (token, user) {
         localStorage.setItem("token", token);
         localStorage.setItem("user", JSON.stringify(user));
+        Nav.update();
     },
     clear: function () {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+        Nav.update();
     },
     login: function (email, password, onSuccess, onError) {
         RestClient.post("auth/login", { email: email, password: password }, function (response) {

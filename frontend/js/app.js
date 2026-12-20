@@ -17,6 +17,6 @@ $(document).ready(function () {
       RegisterView.init();
     }
   });
-
+  Nav.init();
   app.run();
 });
