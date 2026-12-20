@@ -21,6 +21,14 @@ const AdminView = {
             event.preventDefault();
             AdminView.createGenre();
         });
+        $("#adminRenameGenreForm").off("submit").on("submit", function (event) {
+            event.preventDefault();
+            AdminView.renameGenre();
+        });
+        // Put the cursor in the field as soon as the rename dialog is open.
+        $("#adminRenameGenreModal").off("shown.bs.modal").on("shown.bs.modal", function () {
+            $("#adminRenameGenreName").trigger("focus").trigger("select");
+        });
         AdminView.loadAll();
     },
 
@@ -243,14 +251,7 @@ const AdminView = {
                 const row = $("<li>").addClass("list-group-item d-flex justify-content-between align-items-center");
                 const actions = $("<span>").addClass("fb-actions")
                     .append(AdminView.actionButton("Rename", "btn-outline-secondary", function () {
-                        const name = prompt("New name for \"" + genre.name + "\":", genre.name);
-                        if (name === null) {
-                            return;
-                        }
-                        GenreService.update(genre.id, { name: name }, function () {
-                            toastr.success("Genre renamed");
-                            AdminView.loadGenres();
-                        });
+                        AdminView.openRenameGenre(genre);
                     }))
                     .append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
                         ConfirmDialog.show("Delete genre \"" + genre.name + "\"?", "The genre will be hidden. You can restore it until you leave this page.", "Delete genre", function () {
@@ -265,6 +266,22 @@ const AdminView = {
                 row.append($("<span>").text(genre.name)).append(actions);
                 list.append(row);
             });
+        });
+    },
+
+    openRenameGenre: function (genre) {
+        $("#adminRenameGenreId").val(genre.id);
+        $("#adminRenameGenreName").val(genre.name);
+        $("#adminRenameGenreOld").text(genre.name);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("adminRenameGenreModal")).show();
+    },
+
+    renameGenre: function () {
+        const id = $("#adminRenameGenreId").val();
+        GenreService.update(id, { name: $("#adminRenameGenreName").val() }, function () {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("adminRenameGenreModal")).hide();
+            toastr.success("Genre renamed");
+            AdminView.loadGenres();
         });
     },
 

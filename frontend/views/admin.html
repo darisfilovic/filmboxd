@@ -134,3 +134,24 @@
           </div>
         </div>
       </div>
+
+      <!-- Modal: rename a genre -->
+      <div class="modal fade" id="adminRenameGenreModal" tabindex="-1" aria-labelledby="adminRenameGenreTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered fb-confirm-dialog">
+          <div class="modal-content">
+            <form id="adminRenameGenreForm">
+              <div class="modal-body p-4">
+                <h2 class="h5 text-white mb-1" id="adminRenameGenreTitle">Rename genre</h2>
+                <p class="text-secondary small mb-3">Current name: <span id="adminRenameGenreOld"></span></p>
+                <input id="adminRenameGenreId" type="hidden">
+                <label for="adminRenameGenreName" class="form-label">New name</label>
+                <input id="adminRenameGenreName" type="text" class="form-control" maxlength="128">
+              </div>
+              <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-fb">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>

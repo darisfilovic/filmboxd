@@ -37,7 +37,7 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
   whole site and Archivo (wide, black) only for the Filmboxd logo. Both use the SIL Open Font License.
 - app.js turns off the AJAX cache ($.ajaxSetup({ cache: false })), so the browser never shows an
   old copy of a view after a change.
-- Never use the browser's confirm(). Before a delete, call
+- Never use the browser's alert(), confirm() or prompt(); use toastr and Bootstrap modals. Before a delete, call
   ConfirmDialog.show(title, message, buttonText, onConfirm) (js/confirm-dialog.js); the Bootstrap
   modal is in index.html and onConfirm runs only after the red button is clicked. Actions that can
   be undone with one click (removing a favourite) need no confirmation.
