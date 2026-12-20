@@ -39,7 +39,7 @@ $(document).ready(function () {
       ListsView.init();
     }
   });
-  
+
   app.route({
     view: "list",
     onReady: function () {
@@ -47,5 +47,12 @@ $(document).ready(function () {
     }
   });
 
+  app.route({
+    view: "profile",
+    onReady: function () {
+      ProfileView.init();
+    }
+  });
+  
   app.run();
 });

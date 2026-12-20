@@ -1,4 +1,7 @@
 const ReviewService = {
+    getAll: function (onSuccess, onError) {
+        RestClient.get("reviews", onSuccess, onError);
+    },
     getByMovie: function (movieId, onSuccess, onError) {
         RestClient.get("movies/" + movieId + "/reviews", onSuccess, onError);
     },
