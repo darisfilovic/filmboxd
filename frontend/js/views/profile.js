@@ -20,12 +20,23 @@ const ProfileView = {
             });
             ProfileView.loadFavourites(user, moviesById);
             ProfileView.loadReviews(user, moviesById);
+            ProfileView.loadLists(user, moviesById);
         });
+    },
+
+    loadLists: function (user, moviesById) {
         ListService.getAll(function (lists) {
             const myLists = lists.filter(function (list) {
                 return Number(list.user_id) === Number(user.id);
             });
             $("#profileListCount").text(myLists.length);
+            ListItemService.getAll(function (items) {
+                const box = $("#profileLists").empty();
+                myLists.forEach(function (list) {
+                    box.append(ListsView.card(list, ListsView.moviesOf(list, items, moviesById), false));
+                });
+                $("#profileListsEmpty").toggleClass("d-none", myLists.length > 0);
+            });
         });
     },
 

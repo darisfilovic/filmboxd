@@ -513,3 +513,14 @@ a:focus-visible > .fb-poster {
 .fb-actions {
   white-space: nowrap;
 }
+
+/* ========== Logo mark: two overlapping boxes (our own inline SVG) ========== */
+.fb-brand-icon {
+  width: 1.2em;
+  height: 1.2em;
+  flex-shrink: 0;
+}
+
+.fb-brand .fb-brand-text {
+  color: #fff;
+}

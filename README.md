@@ -67,13 +67,13 @@ the JWT with every request.
 
 | View | Who | What it does |
 |---|---|---|
-| Home | everyone | the 6 newest movies; for members also "Welcome back" and the newest reviews |
+| Home | everyone | the 6 newest movies; for members also "Welcome back", popular lists and the newest reviews |
 | Films | everyone | all movies, search by title, filter by genre (also from the navbar search) |
 | Movie | everyone | details, genres, reviews, average rating and rating histogram; members write, edit and delete their review, add or remove the movie from favourites and add it to one of their lists |
 | Sign in / Create account | guests | login and registration |
 | Lists | members | own lists and public lists of others, create and delete lists |
 | List | members | movies in a list; the owner renames it, changes visibility and removes movies |
-| Profile | members | favourite movies (remove), own reviews, number of reviews and lists |
+| Profile | members | favourite movies (remove), own lists, own reviews, number of reviews and lists |
 | Admin | admin | movies (add with TMDB search, edit, genres, delete, restore), genres, users (role, delete, restore), reviews (delete, restore) |
 
 The layout is responsive (Bootstrap grid, collapsing navbar) and was checked at phone width

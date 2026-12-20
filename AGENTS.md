@@ -65,6 +65,8 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
   sends members to #films.
 - No placeholder images from external services. A movie without a poster shows a Bootstrap box
   with the title; a movie without a backdrop shows a gradient (.fb-backdrop-empty).
+- A list card is always built with ListsView.card(list, movies, canDelete) and
+  ListsView.moviesOf(list, items, moviesById) (lists.js); the home and profile views reuse them.
 - User avatars come from Avatar.create(name, "sm" | "lg") in avatar.js: the first letter on a colour
   computed from the user name (no images and no outside service).
 - JavaScript uses const and let (never var) and strict comparison (===).

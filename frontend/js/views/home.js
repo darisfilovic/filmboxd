@@ -26,8 +26,33 @@ const HomeView = {
             });
             $("#homeEmpty").toggleClass("d-none", latest.length > 0);
             if (Auth.isLoggedIn()) {
+                HomeView.loadLists(movies);
                 HomeView.loadReviews(movies);
             }
+        });
+    },
+
+    // The 3 public lists of other members with the most films.
+    loadLists: function (movies) {
+        const user = Auth.getUser();
+        const moviesById = {};
+        movies.forEach(function (movie) {
+            moviesById[movie.id] = movie;
+        });
+        ListService.getAll(function (lists) {
+            ListItemService.getAll(function (items) {
+                const popular = lists.filter(function (list) {
+                    return Number(list.is_public) === 1 && Number(list.user_id) !== Number(user.id);
+                }).map(function (list) {
+                    return { list: list, movies: ListsView.moviesOf(list, items, moviesById) };
+                }).sort(function (a, b) {
+                    return b.movies.length - a.movies.length;
+                }).slice(0, 3);
+                const box = $("#homeLists").empty();
+                popular.forEach(function (entry) {
+                    box.append(ListsView.card(entry.list, entry.movies, false));
+                });
+            });
         });
     },
 

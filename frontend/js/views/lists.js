@@ -32,13 +32,7 @@ const ListsView = {
         const otherLists = $("#otherLists").empty();
 
         lists.forEach(function (list) {
-            const movies = items.filter(function (item) {
-                return Number(item.list_id) === Number(list.id);
-            }).map(function (item) {
-                return moviesById[item.movie_id];
-            }).filter(function (movie) {
-                return movie !== undefined;
-            });
+            const movies = ListsView.moviesOf(list, items, moviesById);
             const isMine = Number(list.user_id) === Number(user.id);
             const card = ListsView.card(list, movies, isMine || Auth.isAdmin());
             if (isMine) {
@@ -52,6 +46,18 @@ const ListsView = {
         $("#otherListsSection").toggleClass("d-none", otherLists.children().length === 0);
     },
 
+    // The movies in one list, in the order they were added. Also used by the home and profile views.
+    moviesOf: function (list, items, moviesById) {
+        return items.filter(function (item) {
+            return Number(item.list_id) === Number(list.id);
+        }).map(function (item) {
+            return moviesById[item.movie_id];
+        }).filter(function (movie) {
+            return movie !== undefined;
+        });
+    },
+
+    // One list card (posters, title, number of films, description). Also used by the home and profile views.
     card: function (list, movies, canDelete) {
         const link = $("<a>").attr("href", "#list").addClass("stretched-link text-white text-decoration-none").text(list.title);
         link.on("click", function () {
