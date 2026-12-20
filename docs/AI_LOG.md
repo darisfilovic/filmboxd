@@ -326,3 +326,16 @@
     (Chrome device emulation, 390 px) showed that the Actions column with Edit and Delete was
     outside the screen in all admin tables. The less important columns are now hidden on small
     screens.
+15. **Problems found by GitHub Copilot in the PR review.** After I opened the PR, Copilot's
+    review found five problems in code:
+    - any member could read every user's favourites (`GET /favourites`, `/favourites/{id}`,
+      `/users/{id}/favourites`). I had noted it as a "smaller gap" in Milestone 4 and never
+      fixed it;
+    - the limit of 4 favourites was a count followed by a separate insert. Claude first showed
+      that the race is real: 12 parallel requests saved 10, 6 and 7 favourites. After the fix
+      (transaction + `SELECT ... FOR UPDATE` on the user's row) the same test saved exactly 4
+      in five rounds;
+    - the admin dialog said "Film added" even when a genre link failed. Now it stays open in
+      edit mode and shows a warning, so a second Save does not create the film twice;
+    - two places showed an empty box instead of the title for a film without a poster.
+    Claude fixed all five and tested them, including the edge cases, before the deadline.

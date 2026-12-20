@@ -106,7 +106,7 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
 - UNIQUE keys also count soft-deleted rows. ReviewService::create and ListItemService::create
   therefore first look for a deleted row with the same pair (DAO getDeletedBy...), restore it and
   return its id instead of inserting a new row.
-- Link tables without their own data (list_items, favourites) have no PUT endpoint. The limit of 4 favourites per user is checked in FavouriteService.
+- Link tables without their own data (list_items, favourites) have no PUT endpoint. The limit of 4 favourites per user is checked in FavouriteService inside a transaction that locks the user's row (FavouriteDao::lockUser, SELECT ... FOR UPDATE), so parallel requests cannot go over the limit. BaseDao has beginTransaction(), commit() and rollBack().
 - New users always get the member role. UserService hashes the password with password_hash() and no response ever contains password_hash.
 - External API: only TmdbService calls TMDB. The read access token comes from backend/config/config.php (key tmdb.read_token) and is sent in the Authorization header. Every call has a timeout (3 s connect, 5 s total); on failure the service writes the reason to error.log (LogService::error) and throws a 503 with a friendly message, so the rest of the application keeps working.
 - Every new or changed endpoint must also be added to backend/openapi.json. The Swagger UI page is backend/swagger.html (http://localhost:8080/backend/swagger.html).
@@ -128,6 +128,7 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
   the request body.
 - Ownership (403 otherwise): only the author edits a review; only the owner edits a list, adds or
   removes its items, or removes a favourite. The author or an admin may delete a review or a list.
+  Favourites are read only by their owner or an admin (GET /favourites returns a member's own rows).
 - Private lists (is_public = 0) are visible only to the owner and admins. For anyone else they
   and their items return 404, so nobody can learn that the list exists.
 - Login errors use one message ("Invalid email or password") and registration uses one message
