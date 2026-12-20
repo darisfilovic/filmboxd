@@ -1,119 +1,115 @@
-const ListsView = {
+const ListView = {
+    listId: null,
+    list: null,
+    isOwner: false,
+
     init: function () {
         if (!Auth.isLoggedIn()) {
             window.location.hash = "#login";
             return;
         }
-        $("#listCreateButton").off("click").on("click", ListsView.create);
-        $("#listForm").off("submit").on("submit", function (event) {
-            event.preventDefault();
-            ListsView.create();
+        ListView.listId = Number(sessionStorage.getItem("selectedListId"));
+        if (!ListView.listId) {
+            window.location.hash = "#lists";
+            return;
+        }
+        $("#listEditForm").addClass("d-none");
+        $("#listEditButton").off("click").on("click", ListView.showEditForm);
+        $("#listEditCancel").off("click").on("click", function () {
+            $("#listEditForm").addClass("d-none");
         });
-        ListsView.load();
+        $("#listEditForm").off("submit").on("submit", ListView.save);
+        ListView.load();
     },
 
     load: function () {
+        ListService.getById(ListView.listId, function (list) {
+            ListView.list = list;
+            ListView.isOwner = Number(list.user_id) === Number(Auth.getUser().id);
+            $("#listOwner").text(ListView.isOwner ? "Your list" : "List by another member");
+            $("#listVisibility").text(Number(list.is_public) === 1 ? "Public" : "Private");
+            $("#listName").text(list.title);
+            $("#listText").text(list.description || "");
+            $("#listEditButton").toggleClass("d-none", !ListView.isOwner);
+            ListView.loadMovies();
+        }, function (message) {
+            toastr.error(message);
+            window.location.hash = "#lists";
+        });
+    },
+
+    loadMovies: function () {
         MovieService.getAll(function (movies) {
             const moviesById = {};
             movies.forEach(function (movie) {
                 moviesById[movie.id] = movie;
             });
-            ListItemService.getAll(function (items) {
-                ListService.getAll(function (lists) {
-                    ListsView.render(lists, items, moviesById);
-                });
+            ListItemService.getByList(ListView.listId, function (items) {
+                ListView.render(items, moviesById);
             });
         });
     },
 
-    render: function (lists, items, moviesById) {
-        const user = Auth.getUser();
-        const myLists = $("#myLists").empty();
-        const otherLists = $("#otherLists").empty();
-
-        lists.forEach(function (list) {
-            const movies = items.filter(function (item) {
-                return Number(item.list_id) === Number(list.id);
-            }).map(function (item) {
-                return moviesById[item.movie_id];
-            }).filter(function (movie) {
-                return movie !== undefined;
-            });
-            const isMine = Number(list.user_id) === Number(user.id);
-            const card = ListsView.card(list, movies, isMine || Auth.isAdmin());
-            if (isMine) {
-                myLists.append(card);
-            } else {
-                otherLists.append(card);
+    render: function (items, moviesById) {
+        const grid = $("#listMovies").empty();
+        items.forEach(function (item) {
+            const movie = moviesById[item.movie_id];
+            if (!movie) {
+                return;
             }
-        });
 
-        $("#myListsEmpty").toggleClass("d-none", myLists.children().length > 0);
-        $("#otherListsSection").toggleClass("d-none", otherLists.children().length === 0);
-    },
-
-    card: function (list, movies, canDelete) {
-        const link = $("<a>").attr("href", "#list").addClass("stretched-link text-white text-decoration-none").text(list.title);
-        link.on("click", function () {
-            sessionStorage.setItem("selectedListId", list.id);
-        });
-
-        const body = $("<div>").addClass("card-body");
-        const posters = $("<div>").addClass("fb-list-posters mb-3");
-        movies.slice(0, 4).forEach(function (movie) {
+            let poster;
             if (movie.poster_url) {
-                posters.append($("<img>").attr("src", movie.poster_url).attr("alt", movie.title));
+                poster = $("<img>").addClass("fb-poster").attr("src", movie.poster_url).attr("alt", movie.title);
+            } else {
+                poster = $("<div>").addClass("fb-poster d-flex align-items-center justify-content-center text-center text-secondary bg-body-secondary p-2 small").text(movie.title);
             }
-        });
-        if (posters.children().length > 0) {
-            body.append(posters);
-        }
-
-        body.append($("<h2>").addClass("h6 mb-1").append(link));
-        body.append($("<small>").addClass("text-secondary").text(movies.length + (movies.length === 1 ? " film" : " films")));
-        body.append($("<span>").addClass("badge fb-badge ms-2").text(Number(list.is_public) === 1 ? "Public" : "Private"));
-        if (list.description) {
-            body.append($("<p>").addClass("small text-secondary mt-2 mb-0").text(list.description));
-        }
-        if (movies.length > 0) {
-            const titles = movies.slice(0, 3).map(function (movie) {
-                return movie.title;
-            }).join(", ");
-            body.append($("<p>").addClass("small mt-2 mb-0").text(titles + (movies.length > 3 ? ", ..." : "")));
-        }
-
-        const card = $("<div>").addClass("card fb-card h-100").append(body);
-        if (canDelete) {
-            const deleteButton = $("<button>").attr("type", "button").addClass("btn btn-sm btn-outline-danger position-relative z-2").text("Delete");
-            deleteButton.on("click", function () {
-                ListsView.remove(list.id);
+            const link = $("<a>").addClass("text-decoration-none").attr("href", "#movie").attr("title", movie.title).append(poster);
+            link.on("click", function () {
+                sessionStorage.setItem("selectedMovieId", movie.id);
             });
-            card.append($("<div>").addClass("card-footer bg-transparent border-0 pt-0").append(deleteButton));
-        }
-        return $("<div>").addClass("col").append(card);
+
+            const column = $("<div>").addClass("col").append(link);
+            if (ListView.isOwner) {
+                const removeButton = $("<button>").attr("type", "button").addClass("btn btn-link btn-sm text-secondary p-0 mt-1").text("Remove");
+                removeButton.on("click", function () {
+                    ListView.removeItem(item.id);
+                });
+                column.append(removeButton);
+            }
+            grid.append(column);
+        });
+        $("#listEmpty").toggleClass("d-none", grid.children().length > 0);
     },
 
-    create: function () {
+    showEditForm: function () {
+        $("#listEditTitle").val(ListView.list.title);
+        $("#listEditDescription").val(ListView.list.description || "");
+        $("#listEditPublic").prop("checked", Number(ListView.list.is_public) === 1);
+        $("#listEditForm").removeClass("d-none");
+    },
+
+    save: function (event) {
+        event.preventDefault();
         const data = {
-            title: $("#listTitle").val().trim(),
-            description: $("#listDescription").val().trim(),
-            is_public: $("#listPublic").is(":checked")
+            title: $("#listEditTitle").val().trim(),
+            description: $("#listEditDescription").val().trim(),
+            is_public: $("#listEditPublic").is(":checked")
         };
-        ListService.create(data, function () {
-            bootstrap.Modal.getOrCreateInstance(document.getElementById("listModal")).hide();
-            $("#listForm")[0].reset();
-            toastr.success("List created");
-            ListsView.load();
+        ListService.update(ListView.listId, data, function () {
+            $("#listEditForm").addClass("d-none");
+            toastr.success("List updated");
+            ListView.load();
         });
     },
 
-    remove: function (id) {
-        if (!confirm("Delete this list?")) {
+    removeItem: function (itemId) {
+        if (!confirm("Remove this film from the list?")) {
             return;
         }
-        ListService.delete(id, function () {
-            toastr.success("List deleted");
-            ListsView.load();
+        ListItemService.delete(itemId, function () {
+            toastr.success("Film removed from the list");
+            ListView.loadMovies();
         });
     }
 };

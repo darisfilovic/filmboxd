@@ -40,5 +40,12 @@ $(document).ready(function () {
     }
   });
   
+  app.route({
+    view: "list",
+    onReady: function () {
+      ListView.init();
+    }
+  });
+
   app.run();
 });
