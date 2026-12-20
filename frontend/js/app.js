@@ -33,5 +33,12 @@ $(document).ready(function () {
     }
   });
 
+  app.route({
+    view: "lists",
+    onReady: function () {
+      ListsView.init();
+    }
+  });
+  
   app.run();
 });
