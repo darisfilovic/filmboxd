@@ -101,7 +101,7 @@ const HomeView = {
                 const rating = Number(review.rating);
                 const poster = movie.poster_url
                     ? $("<img>").addClass("fb-poster").attr("src", movie.poster_url).attr("alt", movie.title)
-                    : $("<div>").addClass("fb-poster bg-body-secondary");
+                    : $("<div>").addClass("fb-poster d-flex align-items-center justify-content-center text-center text-secondary bg-body-secondary p-1 small").text(movie.title);
                 const link = $("<a>").addClass("fb-review-poster").attr("href", "#movie").attr("title", movie.title).append(poster);
                 const titleLink = $("<a>").addClass("text-white fw-bold text-decoration-none").attr("href", "#movie").text(movie.title);
                 [link, titleLink].forEach(function (element) {

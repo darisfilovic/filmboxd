@@ -113,14 +113,7 @@ const AdminView = {
         AdminView.editGenreIds = [];
         AdminView.renderGenreCheckboxes();
         if (movie) {
-            MovieService.getGenres(movie.id, function (genres) {
-                AdminView.editGenreIds = genres.map(function (genre) {
-                    return Number(genre.id);
-                });
-                AdminView.editGenreIds.forEach(function (id) {
-                    $("#adminGenre" + id).prop("checked", true);
-                });
-            });
+            AdminView.loadMovieGenres(movie.id);
         }
         bootstrap.Modal.getOrCreateInstance(document.getElementById("adminMovieModal")).show();
     },
@@ -211,10 +204,19 @@ const AdminView = {
             tmdb_id: tmdbId === null ? null : Number(tmdbId)
         };
         const onSaved = function (movie) {
-            AdminView.saveGenres(movie.id, function () {
+            AdminView.saveGenres(movie.id, function (failed) {
+                AdminView.loadAll();
+                if (failed > 0) {
+                    // The film itself is saved. Keep the dialog open in edit mode (so a second
+                    // Save updates this film instead of adding it again) and show the real genres.
+                    $("#adminMovieId").val(movie.id);
+                    $("#adminMovieModalTitle").text("Edit film");
+                    AdminView.loadMovieGenres(movie.id);
+                    toastr.warning("The film was saved, but " + failed + (failed === 1 ? " genre change" : " genre changes") + " failed. Check the genres and save again.");
+                    return;
+                }
                 bootstrap.Modal.getOrCreateInstance(document.getElementById("adminMovieModal")).hide();
                 toastr.success(id ? "Film updated" : "Film added");
-                AdminView.loadAll();
             });
         };
         if (id) {
@@ -224,7 +226,21 @@ const AdminView = {
         }
     },
 
-    // Adds the newly checked genres and removes the unchecked ones, then calls done once.
+    // Ticks the genres the film has in the database and remembers them for saveGenres().
+    loadMovieGenres: function (movieId) {
+        MovieService.getGenres(movieId, function (genres) {
+            AdminView.editGenreIds = genres.map(function (genre) {
+                return Number(genre.id);
+            });
+            $("#adminMovieGenres input").prop("checked", false);
+            AdminView.editGenreIds.forEach(function (id) {
+                $("#adminGenre" + id).prop("checked", true);
+            });
+        });
+    },
+
+    // Adds the newly checked genres and removes the unchecked ones, then calls done(failed) once,
+    // where failed is the number of genre changes that did not work.
     saveGenres: function (movieId, done) {
         const checked = $("#adminMovieGenres input:checked").map(function () {
             return Number(this.value);
@@ -236,27 +252,27 @@ const AdminView = {
             return !checked.includes(genreId);
         });
         let pending = toAdd.length + toRemove.length;
+        let failed = 0;
         if (pending === 0) {
-            done();
+            done(0);
             return;
         }
         const finishOne = function () {
             pending--;
             if (pending === 0) {
-                done();
+                done(failed);
             }
         };
+        const failOne = function (message) {
+            failed++;
+            toastr.error(message);
+            finishOne();
+        };
         toAdd.forEach(function (genreId) {
-            MovieGenreService.create(movieId, genreId, finishOne, function (message) {
-                toastr.error(message);
-                finishOne();
-            });
+            MovieGenreService.create(movieId, genreId, finishOne, failOne);
         });
         toRemove.forEach(function (genreId) {
-            MovieGenreService.delete(movieId, genreId, finishOne, function (message) {
-                toastr.error(message);
-                finishOne();
-            });
+            MovieGenreService.delete(movieId, genreId, finishOne, failOne);
         });
     },
 

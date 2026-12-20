@@ -69,6 +69,9 @@ const ListsView = {
         movies.slice(0, 4).forEach(function (movie) {
             if (movie.poster_url) {
                 posters.append($("<img>").attr("src", movie.poster_url).attr("alt", movie.title));
+            } else {
+                // No poster: a box with the title, like everywhere else on the site.
+                posters.append($("<div>").addClass("fb-list-poster-fallback d-flex align-items-center justify-content-center text-center text-secondary bg-body-secondary p-1 small").text(movie.title));
             }
         });
         if (posters.children().length > 0) {

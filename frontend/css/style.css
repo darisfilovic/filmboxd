@@ -234,7 +234,8 @@ a:focus-visible > .fb-poster {
   display: flex;
 }
 
-.fb-list-posters img {
+.fb-list-posters img,
+.fb-list-posters .fb-list-poster-fallback {
   width: 25%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
@@ -546,4 +547,11 @@ a:focus-visible > .fb-poster {
 
 .min-w-0 {
   min-width: 0;
+}
+
+/* Title box in a list card when a film has no poster */
+.fb-list-poster-fallback {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  overflow: hidden;
 }
