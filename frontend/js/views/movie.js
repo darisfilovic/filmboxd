@@ -31,9 +31,8 @@ const MovieView = {
             $("#movieTagline").text(movie.tagline || "");
             $("#movieDescription").text(movie.description || "");
 
-            const backdrop = $("#movieBackdrop").toggleClass("d-none", !movie.backdrop_url);
-            backdrop.css("background-image", movie.backdrop_url ? 'url("' + encodeURI(movie.backdrop_url) + '")' : "none");
-            $(".fb-movie-body").toggleClass("mt-4", !movie.backdrop_url);
+            const backdrop = $("#movieBackdrop").toggleClass("fb-backdrop-empty", !movie.backdrop_url);
+            backdrop.css("background-image", movie.backdrop_url ? 'url("' + encodeURI(movie.backdrop_url) + '")' : "");
 
             let poster;
             if (movie.poster_url) {
