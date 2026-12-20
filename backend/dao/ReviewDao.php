@@ -6,13 +6,19 @@ class ReviewDao extends BaseDao
     public function __construct()
     {
         parent::__construct('reviews', [
-            'user_id', 'movie_id', 'rating', 'comment'
+            'user_id',
+            'movie_id',
+            'rating',
+            'comment'
         ]);
     }
     public function getByMovieId(int $movieId): array
     {
         $stmt = $this->connection->prepare(
-            "SELECT * FROM reviews WHERE movie_id = :movie_id AND status = 'active'"
+            "SELECT r.*, u.user_name FROM reviews r
+             JOIN users u ON u.id = r.user_id
+             WHERE r.movie_id = :movie_id AND r.status = 'active'
+             ORDER BY r.created_at DESC"
         );
         $stmt->execute(['movie_id' => $movieId]);
         return $stmt->fetchAll();
