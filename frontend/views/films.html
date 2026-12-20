@@ -1,12 +1,24 @@
 <div class="container">
-  <h1 class="h3 text-white mb-4">Films</h1>
+  <div class="d-flex align-items-baseline gap-3 mb-4">
+    <h1 class="h3 text-white mb-0">Films</h1>
+    <span id="filmsCount" class="text-secondary"></span>
+  </div>
 
   <div class="row g-2 mb-4">
-    <div class="col-md-8">
+    <div class="col-md-6">
       <label for="filmsSearch" class="visually-hidden">Search by title</label>
       <input id="filmsSearch" type="search" class="form-control" placeholder="Search by title">
     </div>
-    <div class="col-md-4">
+    <div class="col-6 col-md-3">
+      <label for="filmsSort" class="visually-hidden">Sort films</label>
+      <select id="filmsSort" class="form-select">
+        <option value="added">Recently added</option>
+        <option value="title">Title A&ndash;Z</option>
+        <option value="year-desc">Newest release</option>
+        <option value="year-asc">Oldest release</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
       <label for="filmsGenre" class="visually-hidden">Filter by genre</label>
       <select id="filmsGenre" class="form-select">
         <option value="">All genres</option>

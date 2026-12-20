@@ -495,3 +495,21 @@ a:focus-visible > .fb-poster {
     justify-content: flex-start;
   }
 }
+
+/* ========== Admin action buttons ========== */
+/* Edit, Rename and Restore were grey on grey and looked disabled */
+.fb-actions .btn-outline-secondary {
+  color: var(--fb-text);
+  border-color: #556677;
+}
+
+.fb-actions .btn-outline-secondary:hover,
+.fb-actions .btn-outline-secondary:focus-visible {
+  color: #fff;
+  background: var(--fb-border);
+  border-color: var(--fb-muted);
+}
+
+.fb-actions {
+  white-space: nowrap;
+}

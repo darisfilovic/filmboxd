@@ -9,6 +9,7 @@ const FilmsView = {
         FilmsView.loadGenres();
         FilmsView.loadMovies();
         $("#filmsSearch").off("input").on("input", FilmsView.render);
+        $("#filmsSort").off("change").on("change", FilmsView.render);
         $("#filmsGenre").off("change").on("change", FilmsView.onGenreChange);
     },
 
@@ -42,6 +43,22 @@ const FilmsView = {
         });
     },
 
+    // Sorts the array in place. "added" = newest id first, like the home page.
+    sort: function (movies, order) {
+        movies.sort(function (a, b) {
+            if (order === "title") {
+                return a.title.localeCompare(b.title);
+            }
+            if (order === "year-desc") {
+                return Number(b.release_year) - Number(a.release_year) || a.title.localeCompare(b.title);
+            }
+            if (order === "year-asc") {
+                return Number(a.release_year) - Number(b.release_year) || a.title.localeCompare(b.title);
+            }
+            return Number(b.id) - Number(a.id);
+        });
+    },
+
     render: function () {
         const term = $("#filmsSearch").val().trim().toLowerCase();
         const filtered = FilmsView.movies.filter(function (movie) {
@@ -49,6 +66,8 @@ const FilmsView = {
             const matchesGenre = FilmsView.genreMovieIds === null || FilmsView.genreMovieIds.includes(movie.id);
             return matchesTitle && matchesGenre;
         });
+        FilmsView.sort(filtered, $("#filmsSort").val());
+        $("#filmsCount").text(filtered.length + (filtered.length === 1 ? " film" : " films"));
 
         const grid = $("#filmsGrid").empty();
         filtered.forEach(function (movie) {
