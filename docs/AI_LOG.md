@@ -160,3 +160,103 @@
    movie and some temporary genres, and once added a movie-genre link by mistake.
    It removed them again (soft delete / `DELETE`), but the deleted rows still exist
    with `status = 'deleted'`.
+
+
+## Milestone 4
+
+### Tools and tasks
+- **Claude Code** was used for the whole milestone. The working mode
+  changed twice, because the deadline was close:
+  1. **Authentication and authorization (tutor mode).** Like in Milestone 3, Claude
+     explained each concept first (JWT, middleware, 401 vs 403, ownership, IDOR), showed
+     the snippets in the chat, and I coded it into the project myself and ran the
+     `curl` tests it gave me.
+     Files: `AuthService.php`, `AuthRoutes.php`, `AuthMiddleware.php`,
+     `RoleMiddleware.php`, the `.htaccess` fix, all `*Routes.php` files, the ownership
+     checks in `ReviewService`, `ListService`, `ListItemService` and `FavouriteService`,
+     and 403 in the error handler.
+  2. **Security audit and fixes (AI writes, I review).** Before starting the frontend I
+     wanted the backend checked for vulnerabilities. I used the Cloudflare `security-audit-skill`.
+     The audit ran on Claude Opus, read-only,
+     and found 11 issues (0 critical or high, 5 medium, 6 low). I gave Claude one-time
+     write permission to fix them while I watched; I read every diff and committed each
+     fix separately (see "Where the AI was wrong" and the fix commits on the branch).
+     Login rate limiting was found too, but I decided to postpone it until the project
+     is finished, because it needs a new table.
+  3. **Logging and documentation** Claude helped me to write
+     `LogService.php`, `RequestLogMiddleware.php`, the log calls in `AuthService` and
+     `TmdbService`, the changes to `openapi.json` and the documentation changes in this file, `AGENTS.md`
+     and `README.md`. I reviewed each change, tested it and committed it myself.
+- Claude did not run any git commands that change the repository. It asked before
+  adding anything new: the only new library is `firebase/php-jwt`, which I approved.
+- Main prompts (summarized, I wrote them in Bosnian):
+  - "See project-requirements.md and make a plan for Milestone 4: order of work,
+    edge cases, and what is graded."
+  - "Explain JWT and middleware before we write anything. One step at a time and give
+    me a test command after each step."
+  - "Before I start the frontend, search for good code review and security audit skills
+    and tell me what to try." / "Install the Cloudflare skill and run it on everything."
+  - "I want Opus to fix it itself, but I want to see what it fixes. I will commit every
+    group of fixes separately."
+  - "Don't do rate limiting now, write it down for later. Fix the registration message so
+    an attacker cannot tell whether an email exists."
+  - "Do the documentation, I will check it."
+
+### Design decisions I made or approved
+- JWT (HS256, `firebase/php-jwt`) with the secret and lifetime in `config.php`. The
+  token is sent as `Authorization: Bearer <token>`.
+- Routes are protected by default: each routes file wraps its routes in a
+  `Flight::group` with `AuthMiddleware`, and only a short list of read-only routes
+  (movies, genres, reviews of a movie) is public. Admin routes add
+  `RoleMiddleware('admin')`.
+- `user_id` always comes from the token. Ownership rules: only the author edits a
+  review and only the owner edits a list; the author or an admin may delete it.
+- A private list of another user returns 404, not 403, so nobody can find out that it
+  exists.
+- `decodeToken()` loads the user from the database on every request, so a deleted user
+  or a changed role works immediately, without waiting for the token to expire.
+- Login and registration use one message for every failure, so the API does not reveal
+  which emails or usernames exist.
+- Logs: `info.log` for every request (method, path, status, user, role, duration),
+  logins, registrations and TMDB calls; `error.log` for 401, 403, 500 and TMDB
+  failures. Passwords, tokens and request bodies are never logged, and line breaks are
+  removed from log messages.
+- Server hardening from the audit: `.htaccess` denies direct access to `config/`,
+  `services/`, `vendor/`, `logs/` and the other backend folders, PHP uses
+  `php.ini-production` (no error details in responses), MySQL and phpMyAdmin are bound
+  to `127.0.0.1`, and the CDN files in `index.html` have Subresource Integrity hashes.
+
+### Where the AI was wrong
+1. **Return type added too early.** While I was writing `login()` step by step, Claude
+   told me to declare it as `login(array $data): array` before the method had any
+   `return`. A valid login would then end with a `TypeError` (a 500), because the
+   method returns nothing. 
+2. **The token was trusted without checking the database.** The first `decodeToken()`
+   that Claude helped me come up with returned the user straight from the token. The security audit
+   found that a user who was deleted (or changed from admin to member) kept full access
+   until the token expired. I confirmed it with a test: a soft-deleted member could
+   still call protected routes. The fix loads the current user from the database on
+   every request; after it, the same test returns 401.
+3. **Private lists were readable by everyone.** In the ownership step the AI's plan only
+   protected changing and deleting lists. It mentioned that private lists could still be
+   read, but called it a "smaller gap, fix if time allows". The audit rated it medium:
+   any logged-in member could read another user's private list and its items with
+   `GET /lists/{id}`, `GET /lists/{id}/items` and `GET /list-items`, which breaks the
+   whole point of `is_public`. The fix (`canView()` in `ListService`
+   and visibility checks in `ListItemService`) returns 404 for private lists of other
+   users.
+4. **The `Authorization` header did not reach PHP.** Claude's first test of
+   `AuthMiddleware` passed, but on the next day every protected route returned 401 even
+   with a valid token. Claude checked inside the container: Apache received the header,
+   but did not pass it to PHP in `$_SERVER['HTTP_AUTHORIZATION']`, which is what
+   FlightPHP reads. The fix was one line in `backend/.htaccess`. The AI had warned that
+   this could happen, but its first test did not catch it.
+5. **Wrong access rule in the generated `openapi.json`.** The throwaway script marked
+   every path that starts with `/users` as "Admin only", so
+   `GET /users/{id}/favourites` was documented as admin only, although it is in
+   `FavouriteRoutes.php` and works for every logged-in user. Claude found it when it
+   compared the generated list with the routes, fixed it, and tested the real behaviour
+   with `curl` (member: 200 on this route, 403 on `GET /users`).
+6. **Wrong parameter in a TMDB test.** Claude tested TMDB search with `?query=`, got
+   400, and first thought something was broken. The route reads `?q=`; with the right
+   parameter the test returned 200.
