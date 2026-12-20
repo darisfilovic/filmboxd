@@ -1,4 +1,7 @@
 $(document).ready(function () {
+  // Several requests can fail at once (e.g. 401 on a page that loads 3 things); show each message only once.
+  toastr.options.preventDuplicates = true;
+
   const app = $.spapp({
     defaultView: "home",
     templateDir: "./views/"
