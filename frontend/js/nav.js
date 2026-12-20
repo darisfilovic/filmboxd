@@ -6,8 +6,12 @@ const Nav = {
         $(".admin-only").toggleClass("d-none", !Auth.isAdmin());
     },
     init: function () {
-        $("#logoutLink").on("click", function () {
-            Auth.logout();
+        // Ask first, so an accidental click does not log the user out.
+        $("#logoutLink").on("click", function (event) {
+            event.preventDefault();
+            ConfirmDialog.show("Log out?", "You will need to sign in again to rate films and manage your lists.", "Log out", function () {
+                Auth.logout();
+            });
         });
         $("#navSearchForm").on("submit", function (event) {
             event.preventDefault();
