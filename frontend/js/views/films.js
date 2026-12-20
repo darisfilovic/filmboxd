@@ -4,7 +4,8 @@ const FilmsView = {
 
     init: function () {
         FilmsView.genreMovieIds = null;
-        $("#filmsSearch").val("");
+        $("#filmsSearch").val(sessionStorage.getItem("filmsSearch") || "");
+        sessionStorage.removeItem("filmsSearch");
         FilmsView.loadGenres();
         FilmsView.loadMovies();
         $("#filmsSearch").off("input").on("input", FilmsView.render);

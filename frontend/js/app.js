@@ -5,6 +5,13 @@ $(document).ready(function () {
   });
 
   app.route({
+    view: "home",
+    onReady: function () {
+      HomeView.init();
+    }
+  });
+
+  app.route({
     view: "login",
     onReady: function () {
       LoginView.init();
