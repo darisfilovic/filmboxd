@@ -30,6 +30,33 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
 - The token and the logged-in user are kept in localStorage and removed on logout.
 - The UI shows only what the user's role may do (admin links and buttons are hidden for members
   and guests). This is only for convenience: the backend always checks the role again.
+- Libraries: jQuery, Bootstrap 5, spapp (router) and toastr (messages), loaded from a CDN with
+  Subresource Integrity hashes. Use toastr for every message to the user, never alert().
+- Script order in index.html: libraries, constants.js, auth.js, nav.js, rest-client.js,
+  services, views, app.js last.
+- Every view has a controller in frontend/js/views/<view>.js: one object (for example
+  MovieView) with an init() method. app.js registers each view with app.route() and calls
+  init() in onReady, which runs every time the view is shown, so handlers are bound with
+  .off().on() to avoid binding them twice.
+- One service object per entity in frontend/js/services/ (MovieService, ListService ...).
+  Service methods take onSuccess and onError callbacks and call RestClient.get/post/put/delete/patch
+  with a path without a leading slash (Constants.API_BASE_URL is "/backend/").
+- RestClient also handles: status 0 -> "Cannot reach the server", a wrong login (401 on
+  auth/login) is passed to the view and does not log the user out. toastr.options.preventDuplicates
+  is on, because a view may send several requests that fail at the same time.
+- Data from the API is never inserted as HTML. Build elements with jQuery and set text with
+  .text() and attributes with .attr() (protection against XSS).
+- Ids are passed between views in sessionStorage (selectedMovieId, selectedListId, filmsSearch),
+  not in the URL.
+- Navbar items use the classes guest-only, auth-only and admin-only; Nav.update() shows or hides
+  them and is called after login, logout and in views whose HTML uses these classes.
+- spapp keeps all loaded views in one page, so element ids must be unique across all views:
+  prefix them with the view name (adminMovieTitle, not movieTitle).
+- Views that need a logged-in user (lists, list, profile) send guests to #login; the admin view
+  sends members to #films.
+- No placeholder images from external services. A movie without a poster shows a Bootstrap box
+  with the title; a movie without a backdrop shows a gradient (.fb-backdrop-empty).
+- JavaScript uses const and let (never var) and strict comparison (===).
 
 ## Backend rules
 - Requests go: route -> middleware -> service -> DAO -> database.
@@ -63,6 +90,9 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
 - PDOException extends RuntimeException, so check the exception code strictly (=== 404) and never rely on the class alone.
 - Database constraint errors are translated in the service with translateDbError(): MySQL error 1062 (duplicate) and 1452 (missing foreign key) become InvalidArgumentException with a friendly message. Other database errors are rethrown.
 - Response conventions: GET returns 200 with the record or a list; POST returns 201 with the created record; PUT returns 200 with the updated record; DELETE and restore return 200 with {"message": "..."}. Restore is PATCH /{resource}/{id}/restore. Route id parameters use the regex :[0-9]+.
+- UNIQUE keys also count soft-deleted rows. ReviewService::create and ListItemService::create
+  therefore first look for a deleted row with the same pair (DAO getDeletedBy...), restore it and
+  return its id instead of inserting a new row.
 - Link tables without their own data (list_items, favourites) have no PUT endpoint. The limit of 4 favourites per user is checked in FavouriteService.
 - New users always get the member role. UserService hashes the password with password_hash() and no response ever contains password_hash.
 - External API: only TmdbService calls TMDB. The read access token comes from backend/config/config.php (key tmdb.read_token) and is sent in the Authorization header. Every call has a timeout (3 s connect, 5 s total); on failure the service writes the reason to error.log (LogService::error) and throws a 503 with a friendly message, so the rest of the application keeps working.
@@ -115,7 +145,11 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
   which is not committed. Update backend/config/config.example.php instead.
 - Do not edit files in backend/logs/ or backend/vendor/.
 - Do not run git commands that change the repository (add, commit, push, branch). I do that myself.
-- I write the application code myself; explain it first and show it in the chat. 
+- I write the application code myself; explain it first.
+  Exception: when I give write permission for a specific step, the AI may write that step,
+  but it must test it first and list every changed file so I can review the diff before I commit.
+- Frontend changes are tested in a real browser before they are handed over (the AI may use
+  headless Chrome for this). Test data created during tests is removed afterwards.
 - Make small changes. After each change, list the files you changed and explain
   what each change does, so I can review it.
 - Explain new concepts before writing code.

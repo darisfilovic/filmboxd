@@ -183,12 +183,21 @@
      fix separately (see "Where the AI was wrong" and the fix commits on the branch).
      Login rate limiting was found too, but I decided to postpone it until the project
      is finished, because it needs a new table.
-  3. **Logging and documentation** Claude helped me to write
+  3. **Logging and documentation.** Claude helped me to write
      `LogService.php`, `RequestLogMiddleware.php`, the log calls in `AuthService` and
      `TmdbService`, the changes to `openapi.json` and the documentation changes in this file, `AGENTS.md`
      and `README.md`. I reviewed each change, tested it and committed it myself.
+  4. **Connected frontend (12 steps, plan in `notes.md`).** For steps 1–7 (constants, REST
+     client, login, register, navbar by role, films, movie page, lists) Claude explained each
+     step and gave me the code; I wrote it into the project, tested it and committed every step
+     separately. From step 8 (list page) the deadline was close, so I gave Claude write permission per step: it wrote list, profile, admin, home and
+     navbar search, the final error tests and the sample data, and I reviewed the diffs and
+     committed. Claude tested every step itself in headless Chrome (a small script that drives
+     Chrome over the DevTools protocol, no new library) and checked the database and logs,
+     and removed the test data afterwards.
 - Claude did not run any git commands that change the repository. It asked before
-  adding anything new: the only new library is `firebase/php-jwt`, which I approved.
+  adding anything new: the new libraries are `firebase/php-jwt` and `toastr` (frontend
+  messages), which I approved.
 - Main prompts (summarized, I wrote them in Bosnian):
   - "See project-requirements.md and make a plan for Milestone 4: order of work,
     edge cases, and what is graded."
@@ -201,6 +210,11 @@
   - "Don't do rate limiting now, write it down for later. Fix the registration message so
     an attacker cannot tell whether an email exists."
   - "Do the documentation, I will check it."
+  - "Make a plan for the connected frontend, then explain it step by step
+    and I write the code."
+  - "Write step 8 yourself, I give you write privileges. Test everything in the browser."
+  - "Clean the database and load all films with synopses, posters and backdrops, and make a
+    few lists with descriptions, so every column is full."
 
 ### Design decisions I made or approved
 - JWT (HS256, `firebase/php-jwt`) with the secret and lifetime in `config.php`. The
@@ -225,6 +239,14 @@
   `services/`, `vendor/`, `logs/` and the other backend folders, PHP uses
   `php.ini-production` (no error details in responses), MySQL and phpMyAdmin are bound
   to `127.0.0.1`, and the CDN files in `index.html` have Subresource Integrity hashes.
+- Frontend: one service per entity and one controller per view, all requests through one
+  `RestClient` with callbacks; ids between views in `sessionStorage`; navbar items shown by role
+  with `guest-only`, `auth-only` and `admin-only` classes; all API data written with `.text()`.
+- The admin restores a deleted record with a Restore button that appears in the row right after
+  the delete. The API does not list deleted records, so restore is possible only until the
+  page is reloaded.
+- Soft delete and UNIQUE keys: instead of changing the schema, a new review or list item for a
+  pair that was deleted before restores the old row.
 
 ### Where the AI was wrong
 1. **Return type added too early.** While I was writing `login()` step by step, Claude
@@ -260,3 +282,15 @@
 6. **Wrong parameter in a TMDB test.** Claude tested TMDB search with `?query=`, got
    400, and first thought something was broken. The route reads `?q=`; with the right
    parameter the test returned 200.
+9. **A browser test that was wrong itself.** A Console test Claude gave me read
+   `Auth.getUser().id` without logging in first, so it failed with a `TypeError` on `null`,
+   although my code was correct. The test had to log in first.
+10. **The tests passed but the pages looked empty.** Claude's browser tests checked that the
+    movie page rendered, but not the data: the sample movies had no poster, backdrop,
+    tagline or description, so the movie page had a big empty area. I saw it and asked for
+    complete sample data. Claude loaded 44 movies through our own TMDB endpoints into a new
+    `seed.sql`, rebuilt the database (after a backup) and checked that no column is empty.
+11. **Three error messages instead of one.** The profile page sends three requests at once.
+    With an expired token all three returned 401 and the user saw the same message three
+    times. Claude found it in the final error tests and turned on
+    `toastr.options.preventDuplicates`.

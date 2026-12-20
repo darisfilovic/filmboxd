@@ -26,8 +26,6 @@ Full schema: [`database/schema.sql`](database/schema.sql)
 | list_items | the movies inside a list |
 | favourites | up to 4 favourite movies shown on a user's profile (limit enforced in the service layer) |
 
-The database schema and sample data are loaded automatically on first start
-
 Soft delete (a `status` column with `active` / `deleted`) is used on `users`, `movies`, `genres`, `reviews`, `lists` and `list_items`, so removing a record keeps the related data intact. The link tables `movie_genres` and `favourites` are deleted permanently.
 
 A user can review a movie only once (rating 1–5) and can add a movie to favourites or to a list only once.
@@ -53,6 +51,33 @@ New accounts created with registration are always members.
 | admin | admin | admin@filmboxd.com | admin123 |
 | member | sakib | sakib@filmboxd.com | member123 |
 | member | mehmed | mehmed@filmboxd.com | member123 |
+
+Other members with sample data (password `member123`): amina, lejla, tarik, emina, kenan
+(`<name>@filmboxd.com`).
+
+The sample data (`database/seed.sql`) contains 44 movies with posters, backdrops, taglines and
+descriptions from TMDB, 16 genres, 58 reviews, 10 lists (one private) and 4 favourites per user.
+
+## Frontend
+
+The frontend is a single-page application (spapp router): every view is an HTML file in
+`frontend/views/` with a controller in `frontend/js/views/`, and all AJAX calls go through the
+services in `frontend/js/services/` and one REST client (`frontend/js/rest-client.js`), which sends
+the JWT with every request.
+
+| View | Who | What it does |
+|---|---|---|
+| Home | everyone | the 6 newest movies |
+| Films | everyone | all movies, search by title, filter by genre (also from the navbar search) |
+| Movie | everyone | details, genres, reviews and average rating; members write, edit and delete their review, add the movie to favourites or to one of their lists |
+| Sign in / Create account | guests | login and registration |
+| Lists | members | own lists and public lists of others, create and delete lists |
+| List | members | movies in a list; the owner renames it, changes visibility and removes movies |
+| Profile | members | favourite movies (remove), own reviews, number of reviews and lists |
+| Admin | admin | movies (add with TMDB search, edit, genres, delete, restore), genres, users (role, delete, restore), reviews (delete, restore) |
+
+Errors: `401` logs the user out and opens the login view, `403` shows "You do not have permission",
+`400` shows the message from the API, and an unreachable server shows "Cannot reach the server".
 
 ## Running locally
 
