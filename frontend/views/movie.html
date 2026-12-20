@@ -1,79 +1,68 @@
-      <div class="fb-backdrop" style="background-image: url('https://placehold.co/1600x600/2c3440/1c2228?text=Backdrop');"></div>
+<div id="movieBackdrop" class="fb-backdrop d-none"></div>
 
-      <div class="container fb-movie-body">
-        <div class="row g-4">
-          <div class="col-5 col-md-3">
-            <img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Inception" alt="Inception">
-          </div>
+<div class="container fb-movie-body">
+  <div class="row g-4">
+    <div class="col-5 col-md-3" id="moviePoster"></div>
 
-          <div class="col-md-6">
-            <h1 class="text-white mb-1">Inception <a href="#films" class="fs-5 fw-normal">2010</a></h1>
-            <p class="text-secondary">Directed by <span class="text-light">Christopher Nolan</span></p>
+    <div class="col-md-6">
+      <h1 class="text-white mb-1"><span id="movieTitle"></span> <span id="movieYear"
+          class="fs-5 fw-normal text-secondary"></span></h1>
+      <p class="text-secondary">Directed by <span id="movieDirector" class="text-light"></span></p>
+      <p id="movieTagline" class="fb-tagline"></p>
+      <p id="movieDescription" class="fb-synopsis"></p>
+      <div id="movieGenres" class="mt-3"></div>
+    </div>
 
-            <p class="fb-tagline">Your mind is the scene of the crime.</p>
-            <p class="fb-synopsis">A thief who steals corporate secrets through dream-sharing technology is given the
-              inverse task of planting an idea into the mind of a CEO.</p>
-
-            <div class="mt-3">
-              <span class="badge fb-badge">Science Fiction</span>
-              <span class="badge fb-badge">Thriller</span>
-            </div>
-          </div>
-
-          <div class="col-md-3">
-            <div class="list-group mb-4">
-              <button type="button" class="list-group-item list-group-item-action text-center">Rate or review</button> 
-              <a href="#lists" class="list-group-item list-group-item-action text-center">Add to a list</a>
-              <a href="#profile" class="list-group-item list-group-item-action text-center">Add to favorites</a>
-            </div>
-
-            <h2 class="fb-section-title">Ratings</h2>
-            <div class="d-flex align-items-baseline gap-2">
-              <span class="fs-2 text-white">4.2</span>
-              <span class="fb-stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span>
-            </div>
-            <small class="text-secondary">from 12 reviews</small>
-          </div>
-        </div>
-
-        <div class="row mt-5">
-          <div class="col-lg-9">
-            <h2 class="fb-section-title" id="movie-review">Your review</h2>
-            <form class="mb-5">
-              <div class="row g-2">
-                <div class="col-sm-4">
-                  <label for="reviewRating" class="form-label">Rating</label>
-                  <select id="reviewRating" class="form-select">
-                    <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733;</option>
-                    <option value="4">&#9733;&#9733;&#9733;&#9733;</option>
-                    <option value="3">&#9733;&#9733;&#9733;</option>
-                    <option value="2">&#9733;&#9733;</option>
-                    <option value="1">&#9733;</option>
-                  </select>
-                </div>
-                <div class="col-12">
-                  <label for="reviewComment" class="form-label">Review (optional)</label>
-                  <textarea id="reviewComment" class="form-control" rows="3"></textarea>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-fb mt-3">Save</button>
-            </form>
-
-            <h2 class="fb-section-title">Reviews</h2>
-            <div class="fb-review">
-              <div class="d-flex justify-content-between">
-                <span>Review by <strong class="text-white">amina</strong> <span class="fb-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></span>
-                <small class="text-secondary">2026-10-08</small>
-              </div>
-              <p class="mb-0">One of the best endings ever made.</p>
-            </div>
-            <div class="fb-review">
-              <div class="d-flex justify-content-between">
-                <span>Review by <strong class="text-white">kenan</strong> <span class="fb-stars">&#9733;&#9733;&#9733;</span></span>
-                <small class="text-secondary">2026-10-05</small>
-              </div>
-              <p class="mb-0">Great visuals, a bit too long.</p>
-            </div>
-          </div>
+    <div class="col-md-3">
+      <div class="auth-only d-none mb-4">
+        <button type="button" id="favouriteButton" class="btn btn-outline-secondary w-100 mb-3">Add to
+          favourites</button>
+        <label for="movieListSelect" class="form-label small">Add to a list</label>
+        <div class="input-group input-group-sm">
+          <select id="movieListSelect" class="form-select"></select>
+          <button type="button" id="addToListButton" class="btn btn-fb">Add</button>
         </div>
       </div>
+      <p class="guest-only text-secondary"><a href="#login">Sign in</a> to rate, review and save this film.</p>
+
+      <h2 class="fb-section-title">Ratings</h2>
+      <div class="d-flex align-items-baseline gap-2">
+        <span id="movieAverage" class="fs-2 text-white">-</span>
+        <span id="movieAverageStars" class="fb-stars"></span>
+      </div>
+      <small id="movieReviewCount" class="text-secondary"></small>
+    </div>
+  </div>
+
+  <div class="row mt-5">
+    <div class="col-lg-9">
+      <div class="auth-only d-none">
+        <h2 class="fb-section-title">Your review</h2>
+        <form id="reviewForm" class="mb-5">
+          <div class="row g-2">
+            <div class="col-sm-4">
+              <label for="reviewRating" class="form-label">Rating</label>
+              <select id="reviewRating" class="form-select">
+                <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733;</option>
+                <option value="4">&#9733;&#9733;&#9733;&#9733;</option>
+                <option value="3">&#9733;&#9733;&#9733;</option>
+                <option value="2">&#9733;&#9733;</option>
+                <option value="1">&#9733;</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label for="reviewComment" class="form-label">Review (optional)</label>
+              <textarea id="reviewComment" class="form-control" rows="3"></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-fb mt-3">Save</button>
+          <button type="button" id="reviewDeleteButton" class="btn btn-outline-danger mt-3 d-none">Delete</button>
+        </form>
+      </div>
+
+      <h2 class="fb-section-title">Reviews</h2>
+      <div id="movieReviews"></div>
+      <p id="movieNoReviews" class="text-secondary d-none">No reviews yet.</p>
+    </div>
+  </div>
+</div>

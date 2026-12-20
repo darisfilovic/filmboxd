@@ -25,5 +25,13 @@ $(document).ready(function () {
       FilmsView.init();
     }
   });
+
+  app.route({
+    view: "movie",
+    onReady: function () {
+      MovieView.init();
+    }
+  });
+
   app.run();
 });
