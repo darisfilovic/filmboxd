@@ -1,7 +1,21 @@
 $(document).ready(function () {
-  var app = $.spapp({
+  const app = $.spapp({
     defaultView: "home",
     templateDir: "./views/"
+  });
+
+  app.route({
+    view: "login",
+    onReady: function () {
+      LoginView.init();
+    }
+  });
+
+  app.route({
+    view: "register",
+    onReady: function () {
+      RegisterView.init();
+    }
   });
 
   app.run();

@@ -30,5 +30,8 @@ const Auth = {
     logout: function () {
         Auth.clear();
         window.location.hash = "#login";
+    },
+    register: function (userName, email, password, onSuccess, onError) {
+        RestClient.post("auth/register", { user_name: userName, email: email, password: password }, onSuccess, onError);
     }
 };
