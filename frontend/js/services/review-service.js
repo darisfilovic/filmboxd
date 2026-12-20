@@ -13,5 +13,8 @@ const ReviewService = {
     },
     delete: function (id, onSuccess, onError) {
         RestClient.delete("reviews/" + id, onSuccess, onError);
+    },
+    restore: function (id, onSuccess, onError) {
+        RestClient.patch("reviews/" + id + "/restore", null, onSuccess, onError);
     }
 };

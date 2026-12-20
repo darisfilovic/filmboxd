@@ -53,6 +53,13 @@ $(document).ready(function () {
       ProfileView.init();
     }
   });
+
+  app.route({
+    view: "admin",
+    onReady: function () {
+      AdminView.init();
+    }
+  });
   
   app.run();
 });

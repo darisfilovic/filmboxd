@@ -33,6 +33,9 @@ const RestClient = {
     delete: function (url, onSuccess, onError) {
         RestClient.request("DELETE", url, null, onSuccess, onError);
     },
+    patch: function (url, data, onSuccess, onError) {
+        RestClient.request("PATCH", url, data, onSuccess, onError);
+    },
 
     handleError: function (xhr, url, onError) {
         const message = (xhr.responseJSON && xhr.responseJSON.error)

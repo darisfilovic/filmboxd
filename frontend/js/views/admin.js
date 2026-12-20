@@ -1,0 +1,365 @@
+const AdminView = {
+    genres: [],
+    moviesById: {},
+    usersById: {},
+    editGenreIds: [],
+
+    init: function () {
+        if (!Auth.isAdmin()) {
+            window.location.hash = Auth.isLoggedIn() ? "#films" : "#login";
+            return;
+        }
+        $("#adminAddMovieButton").off("click").on("click", function () {
+            AdminView.openMovieModal(null);
+        });
+        $("#adminMovieSaveButton").off("click").on("click", AdminView.saveMovie);
+        $("#adminTmdbForm").off("submit").on("submit", function (event) {
+            event.preventDefault();
+            AdminView.searchTmdb();
+        });
+        $("#adminGenreForm").off("submit").on("submit", function (event) {
+            event.preventDefault();
+            AdminView.createGenre();
+        });
+        AdminView.loadAll();
+    },
+
+    loadAll: function () {
+        AdminView.loadGenres();
+        MovieService.getAll(function (movies) {
+            AdminView.moviesById = {};
+            movies.forEach(function (movie) {
+                AdminView.moviesById[movie.id] = movie;
+            });
+            AdminView.renderMovies(movies);
+            UserService.getAll(function (users) {
+                AdminView.usersById = {};
+                users.forEach(function (user) {
+                    AdminView.usersById[user.id] = user;
+                });
+                AdminView.renderUsers(users);
+                AdminView.loadReviews();
+            });
+        });
+    },
+
+    actionButton: function (text, style, onClick) {
+        const button = $("<button>").attr("type", "button").addClass("btn btn-sm ms-1 " + style).text(text);
+        button.on("click", onClick);
+        return button;
+    },
+
+    // After a delete the row stays visible (faded) with a Restore button, so the admin can undo it.
+    markDeleted: function (row, restore) {
+        row.addClass("opacity-50");
+        row.find(".fb-actions").empty().append(AdminView.actionButton("Restore", "btn-outline-secondary", function () {
+            restore(function () {
+                toastr.success("Restored");
+                AdminView.loadAll();
+            });
+        }));
+    },
+
+    /* ---------- Films ---------- */
+
+    renderMovies: function (movies) {
+        const rows = $("#adminMovieRows").empty();
+        movies.forEach(function (movie) {
+            let poster;
+            if (movie.poster_url) {
+                poster = $("<img>").addClass("fb-thumb").attr("src", movie.poster_url).attr("alt", "");
+            } else {
+                poster = $("<div>").addClass("fb-thumb bg-body-secondary");
+            }
+            const row = $("<tr>");
+            const actions = $("<td>").addClass("text-end fb-actions")
+                .append(AdminView.actionButton("Edit", "btn-outline-secondary", function () {
+                    AdminView.openMovieModal(movie);
+                }))
+                .append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
+                    if (!confirm("Delete \"" + movie.title + "\"?")) {
+                        return;
+                    }
+                    MovieService.delete(movie.id, function () {
+                        toastr.success("Film deleted");
+                        AdminView.markDeleted(row, function (done) {
+                            MovieService.restore(movie.id, done);
+                        });
+                    });
+                }));
+            row.append($("<td>").append(poster))
+                .append($("<td>").text(movie.title))
+                .append($("<td>").text(movie.release_year || ""))
+                .append($("<td>").text(movie.director || ""))
+                .append(actions);
+            rows.append(row);
+        });
+    },
+
+    openMovieModal: function (movie) {
+        $("#adminMovieForm")[0].reset();
+        $("#adminTmdbForm")[0].reset();
+        $("#adminTmdbResults").empty();
+        $("#adminMovieModalTitle").text(movie ? "Edit film" : "Add film");
+        AdminView.fillMovieForm(movie || {});
+        $("#adminMovieId").val(movie ? movie.id : "");
+        AdminView.editGenreIds = [];
+        AdminView.renderGenreCheckboxes();
+        if (movie) {
+            MovieService.getGenres(movie.id, function (genres) {
+                AdminView.editGenreIds = genres.map(function (genre) {
+                    return Number(genre.id);
+                });
+                AdminView.editGenreIds.forEach(function (id) {
+                    $("#adminGenre" + id).prop("checked", true);
+                });
+            });
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("adminMovieModal")).show();
+    },
+
+    fillMovieForm: function (movie) {
+        $("#adminMovieTmdbId").val(movie.tmdb_id || "");
+        $("#adminMovieTitle").val(movie.title || "");
+        $("#adminMovieYear").val(movie.release_year || "");
+        $("#adminMovieDirector").val(movie.director || "");
+        $("#adminMovieTagline").val(movie.tagline || "");
+        $("#adminMovieDescription").val(movie.description || "");
+        $("#adminMoviePoster").val(movie.poster_url || "");
+        $("#adminMovieBackdrop").val(movie.backdrop_url || "");
+    },
+
+    renderGenreCheckboxes: function () {
+        const box = $("#adminMovieGenres").empty();
+        AdminView.genres.forEach(function (genre) {
+            const input = $("<input>").attr("type", "checkbox").addClass("form-check-input")
+                .attr("id", "adminGenre" + genre.id).val(genre.id);
+            const label = $("<label>").addClass("form-check-label").attr("for", "adminGenre" + genre.id).text(genre.name);
+            box.append($("<div>").addClass("form-check").append(input).append(label));
+        });
+    },
+
+    searchTmdb: function () {
+        const query = $("#adminTmdbQuery").val().trim();
+        if (query === "") {
+            toastr.warning("Enter a film title to search");
+            return;
+        }
+        TmdbService.search(query, function (results) {
+            const list = $("#adminTmdbResults").empty();
+            if (results.length === 0) {
+                list.append($("<div>").addClass("list-group-item text-secondary").text("No films found"));
+            }
+            results.slice(0, 8).forEach(function (result) {
+                const item = $("<button>").attr("type", "button").addClass("list-group-item list-group-item-action")
+                    .text(result.title + (result.release_year ? " (" + result.release_year + ")" : ""));
+                item.on("click", function () {
+                    TmdbService.getMovie(result.tmdb_id, function (details) {
+                        AdminView.fillMovieForm(details);
+                        $("#adminTmdbResults").empty();
+                        toastr.info("Details filled in from TMDB");
+                    });
+                });
+                list.append(item);
+            });
+        });
+    },
+
+    valueOrNull: function (selector) {
+        const value = $(selector).val().trim();
+        return value === "" ? null : value;
+    },
+
+    saveMovie: function () {
+        const id = $("#adminMovieId").val();
+        const year = AdminView.valueOrNull("#adminMovieYear");
+        const tmdbId = AdminView.valueOrNull("#adminMovieTmdbId");
+        const data = {
+            title: $("#adminMovieTitle").val(),
+            release_year: year === null ? null : Number(year),
+            director: AdminView.valueOrNull("#adminMovieDirector"),
+            tagline: AdminView.valueOrNull("#adminMovieTagline"),
+            description: AdminView.valueOrNull("#adminMovieDescription"),
+            poster_url: AdminView.valueOrNull("#adminMoviePoster"),
+            backdrop_url: AdminView.valueOrNull("#adminMovieBackdrop"),
+            tmdb_id: tmdbId === null ? null : Number(tmdbId)
+        };
+        const onSaved = function (movie) {
+            AdminView.saveGenres(movie.id, function () {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById("adminMovieModal")).hide();
+                toastr.success(id ? "Film updated" : "Film added");
+                AdminView.loadAll();
+            });
+        };
+        if (id) {
+            MovieService.update(id, data, onSaved);
+        } else {
+            MovieService.create(data, onSaved);
+        }
+    },
+
+    // Adds the newly checked genres and removes the unchecked ones, then calls done once.
+    saveGenres: function (movieId, done) {
+        const checked = $("#adminMovieGenres input:checked").map(function () {
+            return Number(this.value);
+        }).get();
+        const toAdd = checked.filter(function (genreId) {
+            return !AdminView.editGenreIds.includes(genreId);
+        });
+        const toRemove = AdminView.editGenreIds.filter(function (genreId) {
+            return !checked.includes(genreId);
+        });
+        let pending = toAdd.length + toRemove.length;
+        if (pending === 0) {
+            done();
+            return;
+        }
+        const finishOne = function () {
+            pending--;
+            if (pending === 0) {
+                done();
+            }
+        };
+        toAdd.forEach(function (genreId) {
+            MovieGenreService.create(movieId, genreId, finishOne, function (message) {
+                toastr.error(message);
+                finishOne();
+            });
+        });
+        toRemove.forEach(function (genreId) {
+            MovieGenreService.delete(movieId, genreId, finishOne, function (message) {
+                toastr.error(message);
+                finishOne();
+            });
+        });
+    },
+
+    /* ---------- Genres ---------- */
+
+    loadGenres: function () {
+        GenreService.getAll(function (genres) {
+            AdminView.genres = genres;
+            const list = $("#adminGenreRows").empty();
+            genres.forEach(function (genre) {
+                const row = $("<li>").addClass("list-group-item d-flex justify-content-between align-items-center");
+                const actions = $("<span>").addClass("fb-actions")
+                    .append(AdminView.actionButton("Rename", "btn-outline-secondary", function () {
+                        const name = prompt("New name for \"" + genre.name + "\":", genre.name);
+                        if (name === null) {
+                            return;
+                        }
+                        GenreService.update(genre.id, { name: name }, function () {
+                            toastr.success("Genre renamed");
+                            AdminView.loadGenres();
+                        });
+                    }))
+                    .append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
+                        if (!confirm("Delete genre \"" + genre.name + "\"?")) {
+                            return;
+                        }
+                        GenreService.delete(genre.id, function () {
+                            toastr.success("Genre deleted");
+                            AdminView.markDeleted(row, function (done) {
+                                GenreService.restore(genre.id, done);
+                            });
+                        });
+                    }));
+                row.append($("<span>").text(genre.name)).append(actions);
+                list.append(row);
+            });
+        });
+    },
+
+    createGenre: function () {
+        GenreService.create({ name: $("#adminGenreName").val() }, function () {
+            toastr.success("Genre added");
+            $("#adminGenreName").val("");
+            AdminView.loadGenres();
+        });
+    },
+
+    /* ---------- Users ---------- */
+
+    renderUsers: function (users) {
+        const currentUser = Auth.getUser();
+        const rows = $("#adminUserRows").empty();
+        users.forEach(function (user) {
+            const row = $("<tr>");
+            const isMe = Number(user.id) === Number(currentUser.id);
+            const roleCell = $("<td>");
+            const actions = $("<td>").addClass("text-end fb-actions");
+
+            if (isMe) {
+                roleCell.append($("<span>").addClass("badge text-bg-success").text(user.role));
+                actions.append($("<small>").addClass("text-secondary").text("You"));
+            } else {
+                const select = $("<select>").addClass("form-select form-select-sm w-auto")
+                    .attr("aria-label", "Role of " + user.user_name)
+                    .append($("<option>").val("member").text("member"))
+                    .append($("<option>").val("admin").text("admin"))
+                    .val(user.role);
+                select.on("change", function () {
+                    UserService.update(user.id, { role: select.val() }, function () {
+                        toastr.success(user.user_name + " is now " + select.val());
+                    }, function (message) {
+                        toastr.error(message);
+                        select.val(user.role);
+                    });
+                });
+                roleCell.append(select);
+                actions.append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
+                    if (!confirm("Delete user \"" + user.user_name + "\"?")) {
+                        return;
+                    }
+                    UserService.delete(user.id, function () {
+                        toastr.success("User deleted");
+                        row.children().eq(3).text("deleted");
+                        AdminView.markDeleted(row, function (done) {
+                            UserService.restore(user.id, done);
+                        });
+                    });
+                }));
+            }
+
+            row.append($("<td>").text(user.user_name))
+                .append($("<td>").text(user.email))
+                .append(roleCell)
+                .append($("<td>").text(user.status))
+                .append(actions);
+            rows.append(row);
+        });
+    },
+
+    /* ---------- Reviews ---------- */
+
+    loadReviews: function () {
+        ReviewService.getAll(function (reviews) {
+            const rows = $("#adminReviewRows").empty();
+            reviews.forEach(function (review) {
+                const movie = AdminView.moviesById[review.movie_id];
+                const user = AdminView.usersById[review.user_id];
+                const rating = Number(review.rating);
+                const comment = review.comment || "";
+                const row = $("<tr>");
+                const actions = $("<td>").addClass("text-end fb-actions")
+                    .append(AdminView.actionButton("Delete", "btn-outline-danger", function () {
+                        if (!confirm("Delete this review?")) {
+                            return;
+                        }
+                        ReviewService.delete(review.id, function () {
+                            toastr.success("Review deleted");
+                            AdminView.markDeleted(row, function (done) {
+                                ReviewService.restore(review.id, done);
+                            });
+                        });
+                    }));
+                row.append($("<td>").text(movie ? movie.title : "Unknown film"))
+                    .append($("<td>").text(user ? user.user_name : "Unknown user"))
+                    .append($("<td>").append($("<span>").addClass("fb-stars").text("★".repeat(rating) + "☆".repeat(5 - rating))))
+                    .append($("<td>").attr("title", comment).text(comment.length > 80 ? comment.slice(0, 80) + "…" : comment))
+                    .append(actions);
+                rows.append(row);
+            });
+        });
+    }
+};
