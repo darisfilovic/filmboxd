@@ -23,4 +23,13 @@ class ReviewDao extends BaseDao
         $stmt->execute(['movie_id' => $movieId]);
         return $stmt->fetchAll();
     }
+
+    public function getDeletedByUserAndMovie(int $userId, int $movieId): ?array
+    {
+        $stmt = $this->connection->prepare(
+            "SELECT * FROM reviews WHERE user_id = :user_id AND movie_id = :movie_id AND status = 'deleted'"
+        );
+        $stmt->execute(['user_id' => $userId, 'movie_id' => $movieId]);
+        return $stmt->fetch() ?: null;
+    }
 }

@@ -46,6 +46,15 @@ class ReviewService
             'comment' => $data['comment'] ?? null,
         ];
         try {
+            // The UNIQUE (user_id, movie_id) key also counts deleted reviews,
+            // so a review the user deleted earlier is restored and overwritten instead of inserted again.
+            $deleted = $this->reviewDao->getDeletedByUserAndMovie($insertData['user_id'], $insertData['movie_id']);
+            if ($deleted !== null) {
+                $id = (int)$deleted['id'];
+                $this->reviewDao->restore($id);
+                $this->reviewDao->update($id, ['rating' => $insertData['rating'], 'comment' => $insertData['comment']]);
+                return $id;
+            }
             return $this->reviewDao->insert($insertData);
         } catch (PDOException $e) {
             throw $this->translateDbError($e);

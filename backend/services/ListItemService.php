@@ -53,6 +53,13 @@ class ListItemService
         }
         $this->assertListOwner((int)$data['list_id'], $user);
         try {
+            // The UNIQUE (list_id, movie_id) key also counts removed items,
+            // so a movie removed from the list earlier is restored instead of inserted again.
+            $deleted = $this->listItemDao->getDeletedByListAndMovie((int)$data['list_id'], (int)$data['movie_id']);
+            if ($deleted !== null) {
+                $this->listItemDao->restore((int)$deleted['id']);
+                return (int)$deleted['id'];
+            }
             return $this->listItemDao->insert([
                 'list_id' => (int)$data['list_id'],
                 'movie_id' => (int)$data['movie_id'],

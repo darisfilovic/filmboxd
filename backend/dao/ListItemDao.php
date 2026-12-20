@@ -29,4 +29,13 @@ class ListItemDao extends BaseDao
         $stmt->execute(['user_id' => $userId]);
         return $stmt->fetchAll();
     }
+
+    public function getDeletedByListAndMovie(int $listId, int $movieId): ?array
+    {
+        $stmt = $this->connection->prepare(
+            "SELECT * FROM list_items WHERE list_id = :list_id AND movie_id = :movie_id AND status = 'deleted'"
+        );
+        $stmt->execute(['list_id' => $listId, 'movie_id' => $movieId]);
+        return $stmt->fetch() ?: null;
+    }
 }
