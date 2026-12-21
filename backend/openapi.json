@@ -1817,7 +1817,7 @@
             }
           }
         },
-        "description": "The user is taken from the token; user_id in the body is ignored. A user can have at most 4 favourites (400 after that); the limit is checked and the row inserted in one transaction, so parallel requests cannot go over it."
+        "description": "The user is taken from the token; user_id in the body is ignored. A user can have at most 4 favourites (400 after that; favourites of deleted films do not count); the limit is checked and the row inserted in one transaction, so parallel requests cannot go over it."
       }
     },
     "/favourites/{id}": {
@@ -2466,7 +2466,7 @@
           "Favourites"
         ],
         "summary": "List favourite movies of a user",
-        "description": "Only the user themselves or an admin (403 otherwise).",
+        "description": "Only the user themselves or an admin (403 otherwise). Favourites of deleted films are left out.",
         "responses": {
           "200": {
             "description": "OK",
