@@ -10,6 +10,11 @@ const MovieView = {
             return;
         }
         Nav.update();
+        // Forget the review of the previous film and block Save until this film's reviews are loaded,
+        // so Save or Delete can never act on the review of the film shown before.
+        MovieView.myReview = null;
+        MovieView.fillReviewForm();
+        $("#reviewSaveButton").prop("disabled", true);
         MovieView.loadMovie();
         MovieView.loadGenres();
         MovieView.loadReviews();
@@ -26,7 +31,12 @@ const MovieView = {
     },
 
     loadMovie: function () {
-        MovieService.getById(MovieView.movieId, function (movie) {
+        const movieId = MovieView.movieId;
+        MovieService.getById(movieId, function (movie) {
+            // The user may have opened another film before this answer came back.
+            if (movieId !== MovieView.movieId) {
+                return;
+            }
             $("#movieTitle").text(movie.title);
             $("#movieYear").text(movie.release_year || "");
             $("#movieDirector").text(movie.director || "Unknown");
@@ -47,7 +57,11 @@ const MovieView = {
     },
 
     loadGenres: function () {
-        MovieService.getGenres(MovieView.movieId, function (genres) {
+        const movieId = MovieView.movieId;
+        MovieService.getGenres(movieId, function (genres) {
+            if (movieId !== MovieView.movieId) {
+                return;
+            }
             const box = $("#movieGenres").empty();
             genres.forEach(function (genre) {
                 box.append($("<span>").addClass("badge fb-badge me-1").text(genre.name));
@@ -56,7 +70,11 @@ const MovieView = {
     },
 
     loadReviews: function () {
-        ReviewService.getByMovie(MovieView.movieId, function (reviews) {
+        const movieId = MovieView.movieId;
+        ReviewService.getByMovie(movieId, function (reviews) {
+            if (movieId !== MovieView.movieId) {
+                return;
+            }
             const user = Auth.getUser();
             const box = $("#movieReviews").empty();
             let total = 0;
@@ -99,6 +117,7 @@ const MovieView = {
             $("#movieNoReviews").toggleClass("d-none", count > 0);
             MovieView.renderHistogram(reviews);
             MovieView.fillReviewForm();
+            $("#reviewSaveButton").prop("disabled", false);
         });
     },
 
@@ -162,7 +181,11 @@ const MovieView = {
     loadFavourite: function () {
         MovieView.favouriteId = null;
         MovieView.renderFavouriteButton();
+        const movieId = MovieView.movieId;
         FavouriteService.getByUser(Auth.getUser().id, function (favourites) {
+            if (movieId !== MovieView.movieId) {
+                return;
+            }
             const favourite = favourites.find(function (item) {
                 return Number(item.movie_id) === MovieView.movieId;
             });
