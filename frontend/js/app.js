@@ -3,6 +3,8 @@ $(document).ready(function () {
   toastr.options.preventDuplicates = true;
   toastr.options.positionClass = "toast-bottom-right";
   toastr.options.timeOut = 3500;
+  // toastr inserts messages as HTML by default; messages can contain user names, so show them as text.
+  toastr.options.escapeHtml = true;
 
   // Without this the browser can keep showing an old copy of a view (views are loaded with AJAX GET).
   $.ajaxSetup({ cache: false });
