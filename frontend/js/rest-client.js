@@ -46,14 +46,13 @@ const RestClient = {
             window.location.hash = "#login";
             return;
         }
-        if (xhr.status === 403) {
-            toastr.error("You do not have permission to do this.");
-            return;
-        }
+        // 403 gets one fixed message, but it still goes to onError, so the view can undo
+        // what it already changed on screen (for example the role select in the admin view).
+        const shown = xhr.status === 403 ? "You do not have permission to do this." : message;
         if (onError) {
-            onError(message, xhr);
+            onError(shown, xhr);
         } else {
-            toastr.error(message);
+            toastr.error(shown);
         }
     }
 
