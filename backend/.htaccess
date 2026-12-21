@@ -1,7 +1,8 @@
 RewriteEngine On
 # Internal code and config are never served directly: only index.php is the entry point.
-RewriteRule ^(config|dao|services|routes|middleware|vendor|logs)(/|$) - [F,L]
-RewriteRule ^composer\.(json|lock)$ - [F,L]
+# [NC]: the bind mount on macOS ignores case, so /backend/Logs/ must be blocked too.
+RewriteRule ^(config|dao|services|routes|middleware|vendor|logs)(/|$) - [F,L,NC]
+RewriteRule ^composer\.(json|lock)$ - [F,L,NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php [QSA,L]
