@@ -112,6 +112,7 @@ const AdminView = {
         $("#adminMovieId").val(movie ? movie.id : "");
         AdminView.editGenreIds = [];
         AdminView.renderGenreCheckboxes();
+        $("#adminMovieSaveButton").prop("disabled", false);
         if (movie) {
             AdminView.loadMovieGenres(movie.id);
         }
@@ -227,8 +228,12 @@ const AdminView = {
     },
 
     // Ticks the genres the film has in the database and remembers them for saveGenres().
+    // Save stays disabled until they are loaded: saveGenres() compares the boxes with this list,
+    // and ticks made before the answer would be overwritten by it.
     loadMovieGenres: function (movieId) {
+        $("#adminMovieSaveButton").prop("disabled", true);
         MovieService.getGenres(movieId, function (genres) {
+            $("#adminMovieSaveButton").prop("disabled", false);
             AdminView.editGenreIds = genres.map(function (genre) {
                 return Number(genre.id);
             });
