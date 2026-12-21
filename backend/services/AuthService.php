@@ -8,6 +8,11 @@ use Firebase\JWT\Key;
 
 class AuthService
 {
+    // bcrypt hash of a throwaway string (not a secret). login() checks the password against it when
+    // the email is unknown, so a wrong email takes as long as a wrong password and the response time
+    // does not show which emails have an account.
+    private const DUMMY_HASH = '$2y$10$1CAbdFWgvsM/WON9LV.sq.vFTCTeXIbgYFL4dD0D8XQ4.AGSRZ8au';
+
     private UserDao $userDao;
     private UserService $userService;
     private string $secret;
@@ -35,7 +40,8 @@ class AuthService
         $email = strtolower(trim($data['email']));
         $user = $this->userDao->getByEmail($email);
 
-        if ($user === null || !password_verify($data['password'], $user['password_hash'])) {
+        $hash = $user === null ? self::DUMMY_HASH : $user['password_hash'];
+        if (!password_verify($data['password'], $hash) || $user === null) {
             throw new RuntimeException('Invalid email or password', 401);
         }
         unset($user['password_hash']);
