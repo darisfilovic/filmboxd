@@ -5,6 +5,9 @@ RUN apt-get update && apt-get install -y git unzip \
 
 RUN docker-php-ext-install pdo pdo_mysql
 
+# Production settings: display_errors is off, so errors never reach the client.
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
 RUN a2enmod rewrite \
     && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 

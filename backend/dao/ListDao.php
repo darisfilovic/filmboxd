@@ -9,4 +9,13 @@ class ListDao extends BaseDao
             'user_id', 'title', 'description', 'is_public'
         ]);
     }
+
+    public function getVisibleTo(int $userId): array
+    {
+        $stmt = $this->connection->prepare(
+            "SELECT * FROM lists WHERE status = 'active' AND (is_public = 1 OR user_id = :user_id)"
+        );
+        $stmt->execute(['user_id' => $userId]);
+        return $stmt->fetchAll();
+    }
 }

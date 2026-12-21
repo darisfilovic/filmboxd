@@ -3,7 +3,7 @@
   "info": {
     "title": "Filmboxd API",
     "version": "1.0.0",
-    "description": "REST API for Filmboxd. Authentication (JWT) and role checks are added in Milestone 4."
+    "description": "REST API for Filmboxd. Most endpoints need a JWT: log in with POST /auth/login, then send the token in the header `Authorization: Bearer <token>` (in Swagger UI: the Authorize button). Public endpoints are marked with no lock. Endpoints marked 'Admin only' return 403 for members."
   },
   "servers": [
     {
@@ -11,6 +11,146 @@
     }
   ],
   "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "API health check",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log in and get a JWT",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Email and password are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid email or password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register a new member",
+        "description": "New users always get the member role. The response never contains the password hash.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, or email/username already in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/movies": {
       "get": {
         "tags": [
@@ -41,7 +181,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       },
       "post": {
         "tags": [
@@ -69,6 +210,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -89,7 +236,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       }
     },
     "/movies/{id}": {
@@ -139,7 +287,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "security": []
       },
       "put": {
         "tags": [
@@ -166,6 +315,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -207,7 +362,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       },
       "delete": {
         "tags": [
@@ -224,6 +380,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -255,7 +417,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/movies/{id}/restore": {
@@ -275,6 +438,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -305,7 +474,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/genres": {
@@ -338,7 +508,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       },
       "post": {
         "tags": [
@@ -366,6 +537,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -386,7 +563,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       }
     },
     "/genres/{id}": {
@@ -436,7 +614,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "security": []
       },
       "put": {
         "tags": [
@@ -463,6 +642,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -504,7 +689,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       },
       "delete": {
         "tags": [
@@ -521,6 +707,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -552,7 +744,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/genres/{id}/restore": {
@@ -572,6 +765,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -602,7 +801,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/reviews": {
@@ -624,6 +824,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "500": {
             "description": "Internal server error",
@@ -663,6 +866,9 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -683,7 +889,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The user is taken from the token; user_id in the body is ignored. If the user deleted a review of this movie before, that review is restored with the new rating and comment (same id)."
       }
     },
     "/reviews/{id}": {
@@ -702,6 +909,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "description": "Not found",
@@ -761,6 +971,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -801,7 +1017,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Only the author can edit a review."
       },
       "delete": {
         "tags": [
@@ -818,6 +1035,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -849,7 +1072,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Only the author or an admin can delete a review."
       }
     },
     "/reviews/{id}/restore": {
@@ -869,6 +1093,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -899,7 +1129,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/lists": {
@@ -908,6 +1139,7 @@
           "Lists"
         ],
         "summary": "List all lists",
+        "description": "Members get public lists and their own private lists. Admins get every active list.",
         "responses": {
           "200": {
             "description": "OK",
@@ -921,6 +1153,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "500": {
             "description": "Internal server error",
@@ -960,6 +1195,9 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -980,7 +1218,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The user is taken from the token; user_id in the body is ignored."
       }
     },
     "/lists/{id}": {
@@ -989,6 +1228,7 @@
           "Lists"
         ],
         "summary": "Get a list by id",
+        "description": "A private list of another user returns 404, unless the caller is admin.",
         "responses": {
           "200": {
             "description": "OK",
@@ -999,6 +1239,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "description": "Not found",
@@ -1058,6 +1301,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -1098,7 +1347,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Only the owner can edit a list."
       },
       "delete": {
         "tags": [
@@ -1115,6 +1365,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -1146,7 +1402,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Only the owner or an admin can delete a list."
       }
     },
     "/lists/{id}/restore": {
@@ -1166,6 +1423,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -1196,7 +1459,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/list-items": {
@@ -1205,6 +1469,7 @@
           "List items"
         ],
         "summary": "List all list-items",
+        "description": "Members get the items of public lists and of their own lists. Admins get every active item.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1218,6 +1483,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "500": {
             "description": "Internal server error",
@@ -1257,6 +1525,22 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "List not found (or another user's private list)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1277,7 +1561,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Only the owner of the list can add movies to it. If the movie was removed from this list before, the removed item is restored (same id)."
       }
     },
     "/list-items/{id}": {
@@ -1286,6 +1571,7 @@
           "List items"
         ],
         "summary": "Get a list item by id",
+        "description": "An item of another user's private list returns 404, unless the caller is admin.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1296,6 +1582,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
             "description": "Not found",
@@ -1345,6 +1634,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -1375,7 +1670,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Only the owner of the list can remove movies from it."
       }
     },
     "/list-items/{id}/restore": {
@@ -1395,6 +1691,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -1425,7 +1727,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/favourites": {
@@ -1433,7 +1736,8 @@
         "tags": [
           "Favourites"
         ],
-        "summary": "List all favourites",
+        "summary": "List favourites",
+        "description": "An admin gets all favourites, a member only their own.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1447,6 +1751,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "500": {
             "description": "Internal server error",
@@ -1486,6 +1793,9 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1506,7 +1816,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The user is taken from the token; user_id in the body is ignored. A user can have at most 4 favourites (400 after that; favourites of deleted films do not count); the limit is checked and the row inserted in one transaction, so parallel requests cannot go over it."
       }
     },
     "/favourites/{id}": {
@@ -1515,6 +1826,7 @@
           "Favourites"
         ],
         "summary": "Get a favourite by id",
+        "description": "Only the owner of the favourite or an admin (403 otherwise).",
         "responses": {
           "200": {
             "description": "OK",
@@ -1525,6 +1837,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -1574,6 +1892,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -1604,7 +1928,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Only the owner can remove a favourite."
       }
     },
     "/users": {
@@ -1627,6 +1952,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1637,7 +1968,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       },
       "post": {
         "tags": [
@@ -1665,6 +1997,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1685,7 +2023,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       }
     },
     "/users/{id}": {
@@ -1704,6 +2043,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -1735,7 +2080,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       },
       "put": {
         "tags": [
@@ -1762,6 +2108,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -1803,7 +2155,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       },
       "delete": {
         "tags": [
@@ -1820,6 +2173,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -1851,7 +2210,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/users/{id}/restore": {
@@ -1871,6 +2231,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -1901,7 +2267,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/movies/{id}/reviews": {
@@ -1944,7 +2311,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/movies/{id}/genres": {
@@ -1987,7 +2355,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/genres/{id}/movies": {
@@ -2030,7 +2399,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "security": []
       }
     },
     "/lists/{id}/items": {
@@ -2039,6 +2409,7 @@
           "List items"
         ],
         "summary": "List movies (items) in a list",
+        "description": "Returns 404 when the list does not exist or is another user's private list (admins see every list).",
         "responses": {
           "200": {
             "description": "OK",
@@ -2049,6 +2420,19 @@
                   "items": {
                     "$ref": "#/components/schemas/ListItem"
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -2082,6 +2466,7 @@
           "Favourites"
         ],
         "summary": "List favourite movies of a user",
+        "description": "Only the user themselves or an admin (403 otherwise). Favourites of deleted films are left out.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2095,6 +2480,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "description": "Internal server error",
@@ -2139,6 +2530,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -2149,7 +2546,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       },
       "post": {
         "tags": [
@@ -2177,6 +2575,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -2197,7 +2601,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only."
       }
     },
     "/movie-genres/{movieId}/{genreId}": {
@@ -2216,6 +2621,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "description": "Not found",
@@ -2255,7 +2666,8 @@
               "type": "integer"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/tmdb/search": {
@@ -2288,8 +2700,14 @@
               }
             }
           },
-          "503": {
-            "description": "TMDB is unavailable (timeout or error)",
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "description": "Internal server error",
             "content": {
               "application/json": {
                 "schema": {
@@ -2298,8 +2716,8 @@
               }
             }
           },
-          "500": {
-            "description": "Internal server error",
+          "503": {
+            "description": "TMDB is unavailable (timeout or error)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2319,7 +2737,8 @@
               "type": "string"
             }
           }
-        ]
+        ],
+        "description": "Admin only."
       }
     },
     "/tmdb/movies/{id}": {
@@ -2339,6 +2758,12 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -2349,8 +2774,8 @@
               }
             }
           },
-          "503": {
-            "description": "TMDB is unavailable (timeout or error)",
+          "500": {
+            "description": "Internal server error",
             "content": {
               "application/json": {
                 "schema": {
@@ -2359,8 +2784,8 @@
               }
             }
           },
-          "500": {
-            "description": "Internal server error",
+          "503": {
+            "description": "TMDB is unavailable (timeout or error)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2380,33 +2805,8 @@
               "type": "integer"
             }
           }
-        ]
-      }
-    },
-    "/": {
-      "get": {
-        "tags": [
-          "Health"
         ],
-        "summary": "API health check",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "example": "ok"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
+        "description": "Admin only."
       }
     }
   },
@@ -2563,6 +2963,10 @@
             "type": "string",
             "nullable": true
           },
+          "user_name": {
+            "type": "string",
+            "description": "The author's user name. Returned by GET /reviews and GET /movies/{id}/reviews."
+          },
           "created_at": {
             "type": "string"
           },
@@ -2578,14 +2982,10 @@
       "ReviewCreate": {
         "type": "object",
         "required": [
-          "user_id",
           "movie_id",
           "rating"
         ],
         "properties": {
-          "user_id": {
-            "type": "integer"
-          },
           "movie_id": {
             "type": "integer"
           },
@@ -2649,13 +3049,9 @@
       "ListCreate": {
         "type": "object",
         "required": [
-          "user_id",
           "title"
         ],
         "properties": {
-          "user_id": {
-            "type": "integer"
-          },
           "title": {
             "type": "string",
             "maxLength": 64
@@ -2744,13 +3140,9 @@
       "FavouriteInput": {
         "type": "object",
         "required": [
-          "user_id",
           "movie_id"
         ],
         "properties": {
-          "user_id": {
-            "type": "integer"
-          },
           "movie_id": {
             "type": "integer"
           }
@@ -2915,7 +3307,70 @@
             "description": "Only in details"
           }
         }
+      },
+      "LoginInput": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@filmboxd.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "password"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT, valid for a limited time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing, invalid or expired token",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Not allowed for this user (wrong role or not the owner)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

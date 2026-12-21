@@ -1,35 +1,31 @@
-      <div class="container">
-        <h1 class="h3 text-white mb-4">Films</h1>
+<div class="container">
+  <div class="d-flex align-items-baseline gap-3 mb-4">
+    <h1 class="h3 text-white mb-0">Films</h1>
+    <span id="filmsCount" class="text-secondary"></span>
+  </div>
 
-        <div class="row g-2 mb-4">
-          <div class="col-md-8">
-            <label for="filmsSearch" class="visually-hidden">Search by title</label>
-            <input id="filmsSearch" type="search" class="form-control" placeholder="Search by title">
-          </div>
-          <div class="col-md-4">
-            <label for="filmsGenre" class="visually-hidden">Filter by genre</label>
-            <select id="filmsGenre" class="form-select">
-              <option selected>All genres</option>
-              <option>Drama</option>
-              <option>Comedy</option>
-              <option>Science Fiction</option>
-              <option>Thriller</option>
-            </select>
-          </div>
-        </div>
+  <div class="row g-2 mb-4">
+    <div class="col-md-6">
+      <label for="filmsSearch" class="visually-hidden">Search by title</label>
+      <input id="filmsSearch" type="search" class="form-control" placeholder="Search by title">
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="filmsSort" class="visually-hidden">Sort films</label>
+      <select id="filmsSort" class="form-select">
+        <option value="added">Recently added</option>
+        <option value="title">Title A&ndash;Z</option>
+        <option value="year-desc">Newest release</option>
+        <option value="year-asc">Oldest release</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="filmsGenre" class="visually-hidden">Filter by genre</label>
+      <select id="filmsGenre" class="form-select">
+        <option value="">All genres</option>
+      </select>
+    </div>
+  </div>
 
-        <div class="row row-cols-3 row-cols-sm-4 row-cols-md-5 row-cols-lg-6 g-2">
-          <div class="col"><a href="#movie" title="Inception (2010)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Inception" alt="Inception"></a></div>
-          <div class="col"><a href="#movie" title="Parasite (2019)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Parasite" alt="Parasite"></a></div>
-          <div class="col"><a href="#movie" title="Whiplash (2014)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Whiplash" alt="Whiplash"></a></div>
-          <div class="col"><a href="#movie" title="Interstellar (2014)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Interstellar" alt="Interstellar"></a></div>
-          <div class="col"><a href="#movie" title="Joker (2019)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Joker" alt="Joker"></a></div>
-          <div class="col"><a href="#movie" title="Dune (2021)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Dune" alt="Dune"></a></div>
-          <div class="col"><a href="#movie" title="Arrival (2016)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Arrival" alt="Arrival"></a></div>
-          <div class="col"><a href="#movie" title="Her (2013)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Her" alt="Her"></a></div>
-          <div class="col"><a href="#movie" title="Drive (2011)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Drive" alt="Drive"></a></div>
-          <div class="col"><a href="#movie" title="Oppenheimer (2023)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Oppenheimer" alt="Oppenheimer"></a></div>
-          <div class="col"><a href="#movie" title="Past Lives (2023)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Past+Lives" alt="Past Lives"></a></div>
-          <div class="col"><a href="#movie" title="Aftersun (2022)"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Aftersun" alt="Aftersun"></a></div>
-        </div>
-      </div>
+  <div id="filmsGrid" class="row row-cols-3 row-cols-sm-4 row-cols-md-5 row-cols-lg-6 g-2"></div>
+  <p id="filmsEmpty" class="text-secondary d-none">No films found.</p>
+</div>

@@ -1,24 +1,30 @@
-      <div class="container">
-        <p class="text-secondary mb-1">List by <span class="text-light">daris</span> <span class="badge fb-badge ms-1">Public</span></p>
-        <h1 class="h3 text-white">Best sci-fi of the decade</h1>
-        <p class="text-secondary mb-4">Films that made me think long after the credits.</p>
+<div class="container">
+  <p class="text-secondary mb-1"><span id="listOwner"></span> <span id="listVisibility" class="badge fb-badge ms-1"></span></p>
+  <div class="d-flex justify-content-between align-items-start gap-2">
+    <h1 id="listName" class="h3 text-white"></h1>
+    <button type="button" id="listEditButton" class="btn btn-outline-secondary btn-sm d-none">Edit list</button>
+  </div>
+  <p id="listText" class="text-secondary mb-4"></p>
 
-        <div class="row row-cols-3 row-cols-sm-4 row-cols-md-5 row-cols-lg-6 g-2">
-          <div class="col">
-            <a href="#movie"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Dune" alt="Dune"></a>
-            <button class="btn btn-link btn-sm text-secondary p-0 mt-1">Remove</button>
-          </div>
-          <div class="col">
-            <a href="#movie"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Arrival" alt="Arrival"></a>
-            <button class="btn btn-link btn-sm text-secondary p-0 mt-1">Remove</button>
-          </div>
-          <div class="col">
-            <a href="#movie"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Interstellar" alt="Interstellar"></a>
-            <button class="btn btn-link btn-sm text-secondary p-0 mt-1">Remove</button>
-          </div>
-          <div class="col">
-            <a href="#movie"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Her" alt="Her"></a>
-            <button class="btn btn-link btn-sm text-secondary p-0 mt-1">Remove</button>
-          </div>
-        </div>
-      </div>
+  <form id="listEditForm" class="card fb-card card-body mb-4 d-none">
+    <div class="mb-3">
+      <label for="listEditTitle" class="form-label">Name</label>
+      <input id="listEditTitle" type="text" class="form-control" maxlength="64">
+    </div>
+    <div class="mb-3">
+      <label for="listEditDescription" class="form-label">Description</label>
+      <textarea id="listEditDescription" class="form-control" rows="2" maxlength="256"></textarea>
+    </div>
+    <div class="form-check mb-3">
+      <input id="listEditPublic" type="checkbox" class="form-check-input">
+      <label for="listEditPublic" class="form-check-label">Public list</label>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-fb btn-sm">Save</button>
+      <button type="button" id="listEditCancel" class="btn btn-outline-secondary btn-sm">Cancel</button>
+    </div>
+  </form>
+
+  <div id="listMovies" class="row row-cols-3 row-cols-sm-4 row-cols-md-5 row-cols-lg-6 g-2"></div>
+  <p id="listEmpty" class="text-secondary d-none">This list has no films yet. Add films from a film page.</p>
+</div>

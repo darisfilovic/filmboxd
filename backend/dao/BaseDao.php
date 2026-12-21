@@ -100,6 +100,24 @@ class BaseDao
         return $stmt->rowCount() > 0;
     }
 
+    // Transactions on the shared connection (all DAO classes use the same PDO object).
+    public function beginTransaction(): void
+    {
+        $this->connection->beginTransaction();
+    }
+
+    public function commit(): void
+    {
+        $this->connection->commit();
+    }
+
+    public function rollBack(): void
+    {
+        if ($this->connection->inTransaction()) {
+            $this->connection->rollBack();
+        }
+    }
+
     private function normalizeBooleans(array $data): array
     {
         return array_map(fn($v) => is_bool($v) ? (int)$v : $v, $data);

@@ -19,6 +19,39 @@
   --bs-link-hover-color-rgb: 0, 168, 40;
 }
 
+/* ========== Main font: Instrument Sans (SIL Open Font License), stored in assets/fonts ========== */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bs-body-font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-font-weight: 450;
+}
+
+h1, h2, h3, .h1, .h2, .h3 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.btn,
+.nav-tabs .nav-link,
+.table th {
+  font-weight: 600;
+}
+
 /* Footer stays at the bottom even on short pages */
 body {
   min-height: 100vh;
@@ -36,9 +69,19 @@ main {
   border-bottom: 1px solid var(--fb-border);
 }
 
+/* Logo font: Archivo, wide (125%) and black (900), only the letters of "Filmboxd" (SIL Open Font License) */
+@font-face {
+  font-family: "Filmboxd Brand";
+  src: url("../assets/fonts/archivo-brand.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
 .fb-brand {
-  font-weight: 700;
-  font-size: 1.5rem;
+  font-family: "Filmboxd Brand", "Arial Black", sans-serif;
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
   color: #fff;
 }
 
@@ -101,8 +144,15 @@ main > section {
   border: 1px solid var(--fb-border);
 }
 
-a:hover > .fb-poster {
+.fb-poster {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+a:hover > .fb-poster,
+a:focus-visible > .fb-poster {
   border-color: var(--fb-green);
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 2px var(--fb-green), 0 10px 20px rgba(0, 0, 0, 0.5);
 }
 
 .fb-thumb {
@@ -119,6 +169,11 @@ a:hover > .fb-poster {
   background-position: center;
   /* fades the image into the page background at the bottom */
   mask-image: linear-gradient(to bottom, #000 50%, transparent);
+}
+
+/* shown when a film has no backdrop image */
+.fb-backdrop-empty {
+  background-image: linear-gradient(135deg, #2c3440, #14181c);
 }
 
 .fb-movie-body {
@@ -179,7 +234,8 @@ a:hover > .fb-poster {
   display: flex;
 }
 
-.fb-list-posters img {
+.fb-list-posters img,
+.fb-list-posters .fb-list-poster-fallback {
   width: 25%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
@@ -191,14 +247,47 @@ a:hover > .fb-poster {
 .fb-avatar {
   width: 64px;
   height: 64px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--fb-surface);
-  border: 1px solid var(--fb-border);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
+  font-weight: 700;
   color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.fb-avatar-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 0.85rem;
+}
+
+/* ========== Rating histogram (movie page) ========== */
+.fb-histogram {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 56px;
+  border-bottom: 1px solid var(--fb-border);
+}
+
+.fb-histogram-bar {
+  flex: 1;
+  background: #445566;
+  border-radius: 2px 2px 0 0;
+  transition: background 0.15s ease;
+}
+
+.fb-histogram-bar:hover {
+  background: var(--fb-green);
+}
+
+.fb-histogram-labels {
+  font-size: 0.7rem;
+  margin-top: 0.25rem;
 }
 
 .fb-stat-label {
@@ -301,7 +390,168 @@ a:hover > .fb-poster {
 /* ========== Footer ========== */
 .fb-footer {
   border-top: 1px solid var(--fb-border);
+  background: var(--fb-surface);
   color: var(--fb-muted);
   font-size: 0.8rem;
-  padding: 1.5rem 0;
+  padding: 2rem 0;
+  margin-top: 4rem;
+}
+
+.fb-footer a {
+  color: var(--fb-text);
+  text-decoration: none;
+}
+
+.fb-footer a:hover {
+  color: var(--fb-green);
+}
+
+.fb-footer .fb-footer-brand {
+  font-size: 1.1rem;
+  color: #fff;
+}
+/* ========== Favourite button (movie page) ========== */
+.fb-favourite-button {
+  background: rgba(28, 34, 40, 0.85);
+  border: 1px solid var(--fb-border);
+  color: var(--fb-text);
+}
+
+.fb-favourite-button:hover,
+.fb-favourite-button:focus-visible {
+  background: var(--fb-surface);
+  border-color: #ff8000;
+  color: #fff;
+}
+
+.fb-favourite-button.is-favourite {
+  border-color: #ff8000;
+  color: #ff9a33;
+}
+
+/* ========== Home: welcome back and recent reviews ========== */
+.fb-hero-subtitle {
+  color: var(--fb-text);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.fb-review-poster {
+  width: 70px;
+  flex-shrink: 0;
+}
+
+/* ========== Toast messages (toastr) in our colours ========== */
+/* toastr sets its icons with !important on .toast-success etc., so we need the same selector and !important */
+#toast-container > .toast-success,
+#toast-container > .toast-error,
+#toast-container > .toast-warning,
+#toast-container > .toast-info {
+  background-image: none !important;
+}
+
+#toast-container > div {
+  background-color: var(--fb-surface);
+  color: var(--fb-text);
+  border: 1px solid var(--fb-border);
+  border-left: 4px solid var(--fb-muted);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  padding: 14px 18px;
+  width: 320px;
+  opacity: 1;
+  font-size: 0.9rem;
+}
+
+#toast-container > div:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+#toast-container > .toast-success { border-left-color: var(--fb-green); }
+#toast-container > .toast-error { border-left-color: #e5484d; }
+#toast-container > .toast-warning { border-left-color: #ff8000; }
+#toast-container > .toast-info { border-left-color: #40bcf4; }
+
+#toast-container .toast-progress {
+  background-color: var(--fb-muted);
+  opacity: 0.4;
+}
+
+/* ========== Confirmation dialog ========== */
+.fb-confirm-dialog {
+  max-width: 420px;
+}
+
+.fb-confirm-dialog .modal-content {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ========== Phones ========== */
+@media (max-width: 575.98px) {
+  /* profile: the review and list counts go under the name instead of squeezing it */
+  .fb-profile-stats {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* ========== Admin action buttons ========== */
+/* Edit, Rename and Restore were grey on grey and looked disabled */
+.fb-actions .btn-outline-secondary {
+  color: var(--fb-text);
+  border-color: #556677;
+}
+
+.fb-actions .btn-outline-secondary:hover,
+.fb-actions .btn-outline-secondary:focus-visible {
+  color: #fff;
+  background: var(--fb-border);
+  border-color: var(--fb-muted);
+}
+
+.fb-actions {
+  white-space: nowrap;
+}
+
+/* ========== Logo mark: two overlapping boxes (our own inline SVG) ========== */
+.fb-brand-icon {
+  width: 1.2em;
+  height: 1.2em;
+  flex-shrink: 0;
+}
+
+.fb-brand .fb-brand-text {
+  color: #fff;
+}
+
+/* ========== Home: sign-up box for guests ========== */
+.fb-cta {
+  padding: 2.5rem 1.5rem;
+  background: linear-gradient(135deg, rgba(255, 128, 0, 0.12), rgba(64, 188, 244, 0.12)), var(--fb-surface);
+}
+
+/* ========== Admin: TMDB search results ========== */
+#adminTmdbResults {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.fb-tmdb-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Title box in a list card when a film has no poster */
+.fb-list-poster-fallback {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  overflow: hidden;
 }

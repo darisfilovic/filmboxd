@@ -1,37 +1,25 @@
       <div class="container">
-        <div class="d-flex align-items-center gap-3 mb-4">
-          <div class="fb-avatar">D</div>
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+          <div class="fb-avatar" id="profileAvatar"></div>
           <div>
-            <h1 class="h3 text-white mb-0">daris</h1>
-            <small class="text-secondary">Member since October 2026</small>
+            <h1 class="h3 text-white mb-0" id="profileName"></h1>
+            <small class="text-secondary" id="profileSince"></small>
           </div>
-          <div class="ms-auto d-flex gap-4 text-center">
-            <div><div class="fs-4 text-white">14</div><small class="fb-stat-label">Reviews</small></div>
-            <div><div class="fs-4 text-white">2</div><small class="fb-stat-label">Lists</small></div>
+          <div class="ms-sm-auto d-flex gap-4 text-center fb-profile-stats">
+            <div><div class="fs-4 text-white" id="profileReviewCount">0</div><small class="fb-stat-label">Reviews</small></div>
+            <div><div class="fs-4 text-white" id="profileListCount">0</div><small class="fb-stat-label">Lists</small></div>
           </div>
         </div>
 
         <h2 class="fb-section-title">Favorite films</h2>
-        <div class="row row-cols-4 g-2 mb-5" style="max-width: 600px;">
-          <div class="col"><a href="#movie"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Inception" alt="Inception"></a></div>
-          <div class="col"><a href="#movie"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Whiplash" alt="Whiplash"></a></div>
-          <div class="col"><a href="#movie"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Her" alt="Her"></a></div>
-          <div class="col"><a href="#movie"><img class="fb-poster" src="https://placehold.co/300x450/1c2228/8899aa?text=Aftersun" alt="Aftersun"></a></div>
-        </div>
+        <div class="row row-cols-4 g-2 mb-2" id="profileFavourites" style="max-width: 600px;"></div>
+        <p class="text-secondary d-none" id="profileFavouritesEmpty">No favourite films yet. Open a film and add it to your favourites.</p>
 
-        <h2 class="fb-section-title">Recent reviews</h2>
-        <div class="fb-review">
-          <div class="d-flex justify-content-between">
-            <span><strong class="text-white">Inception</strong> <span class="fb-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></span>
-            <small class="text-secondary">2026-10-08</small>
-          </div>
-          <p class="mb-0">One of the best endings ever made.</p>
-        </div>
-        <div class="fb-review">
-          <div class="d-flex justify-content-between">
-            <span><strong class="text-white">Joker</strong> <span class="fb-stars">&#9733;&#9733;&#9733;&#9733;</span></span>
-            <small class="text-secondary">2026-10-02</small>
-          </div>
-          <p class="mb-0">Strong performance, heavy atmosphere.</p>
-        </div>
+        <h2 class="fb-section-title mt-5 d-flex justify-content-between">Lists <a href="#lists" class="fb-section-link">Manage lists</a></h2>
+        <div id="profileLists" class="row row-cols-1 row-cols-md-2 g-3"></div>
+        <p class="text-secondary d-none" id="profileListsEmpty">No lists yet. Create one on the Lists page.</p>
+
+        <h2 class="fb-section-title mt-5">Recent reviews</h2>
+        <div id="profileReviews"></div>
+        <p class="text-secondary d-none" id="profileReviewsEmpty">You have not reviewed any films yet.</p>
       </div>
