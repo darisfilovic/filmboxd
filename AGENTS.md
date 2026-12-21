@@ -54,9 +54,14 @@ Entities: users, movies, genres, movie_genres, reviews, lists, list_items, favou
   auth/login) is passed to the view and does not log the user out. toastr.options.preventDuplicates
   is on, because a view may send several requests that fail at the same time.
 - Data from the API is never inserted as HTML. Build elements with jQuery and set text with
-  .text() and attributes with .attr() (protection against XSS).
+  .text() and attributes with .attr() (protection against XSS). toastr inserts messages as HTML
+  by default, so app.js sets toastr.options.escapeHtml = true (messages can contain user names).
 - Ids are passed between views in sessionStorage (selectedMovieId, selectedListId, filmsSearch,
-  filmsSort), not in the URL. The receiving view reads the key and removes it.
+  filmsSort), not in the URL. The receiving view reads the key and removes it. Exception:
+  the movie and list views keep selectedMovieId and selectedListId, so a page refresh (F5) on
+  #movie or #list shows the same film or list again; the next selection overwrites the key.
+  Because the movie view can be opened again before its answers arrive, its loaders ignore an
+  answer for a film that is no longer selected and reset the review form first.
 - Navbar items use the classes guest-only, auth-only and admin-only; Nav.update() shows or hides
   them and is called after login, logout and in views whose HTML uses these classes.
 - spapp keeps all loaded views in one page, so element ids must be unique across all views:
